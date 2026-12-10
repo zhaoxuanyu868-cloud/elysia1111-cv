@@ -837,15 +837,16 @@ const GLOBAL_JS = String.raw`(function(){
   // 打字机身份轮播
   var tw=document.querySelector('.typer .tw');
   if(tw){
-    var list=[];try{list=JSON.parse(tw.getAttribute('data-roles')||'[]');}catch(e){}
-    if(list.length){
-      var idx=0,ch=0,del=false;
+    var roleList=[];try{roleList=JSON.parse(tw.getAttribute('data-roles')||'[]');}catch(e){}
+    if(roleList&&roleList.length){
+      var ridx=0,rch=0,rdel=false;
       (function tick(){
-        var word=String(list[idx]);
-        if(!del){ch++;if(ch>word.length){del=true;setTimeout(tick,1400);return;}}
-        else{ch--;if(ch<0){del=false;idx=(idx+1)%list.length;ch=0;}}
-        tw.textContent=word.slice(0,ch);
-        setTimeout(tick,del?45:90);
+        var word=String(roleList[ridx]||'');
+        if(!word){return;}
+        if(!rdel){rch++;if(rch>word.length){rdel=true;setTimeout(tick,1400);return;}}
+        else{rch--;if(rch<0){rdel=false;ridx=(ridx+1)%roleList.length;rch=0;}}
+        tw.textContent=word.slice(0,rch);
+        setTimeout(tick,rdel?45:90);
       })();
     }
   }
@@ -881,14 +882,14 @@ const GLOBAL_JS = String.raw`(function(){
 
   var cmdk=document.getElementById('cmdk');
   if(cmdk){
-    var input=document.getElementById('cmdkInput'),list=document.getElementById('cmdkList');
+    var input=document.getElementById('cmdkInput'),cmdList=document.getElementById('cmdkList');
     var items=[];try{items=JSON.parse(document.getElementById('cmdkData').textContent||'[]');}catch(e){}
     var sel=0,shown=[];
     function render(){
       var q=(input.value||'').toLowerCase().trim();
       shown=items.filter(function(it){return !q||(it.label+' '+(it.sub||'')).toLowerCase().indexOf(q)>=0;}).slice(0,12);
-      if(!shown.length){list.innerHTML='<div class="cmdk-empty">没有匹配结果</div>';return;}
-      list.innerHTML=shown.map(function(it,i){return '<div class="cmdk-item'+(i===sel?' sel':'')+'" data-i="'+i+'"><span class="cmdk-ic">'+it.icon+'</span><span class="cmdk-label">'+it.label+'<small>'+(it.sub||'')+'</small></span></div>';}).join('');
+      if(!shown.length){cmdList.innerHTML='<div class="cmdk-empty">没有匹配结果</div>';return;}
+      cmdList.innerHTML=shown.map(function(it,i){return '<div class="cmdk-item'+(i===sel?' sel':'')+'" data-i="'+i+'"><span class="cmdk-ic">'+it.icon+'</span><span class="cmdk-label">'+it.label+'<small>'+(it.sub||'')+'</small></span></div>';}).join('');
     }
     function open(){cmdk.classList.add('open');input.value='';sel=0;render();setTimeout(function(){input.focus();},20);}
     function close(){cmdk.classList.remove('open');}
@@ -900,7 +901,7 @@ const GLOBAL_JS = String.raw`(function(){
     cmdk.addEventListener('click',function(e){if(e.target===cmdk)close();});
     input.addEventListener('input',function(){sel=0;render();});
     input.addEventListener('keydown',function(e){if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,shown.length-1);render();}else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);render();}else if(e.key==='Enter'){e.preventDefault();go(sel);}});
-    list.addEventListener('click',function(e){var it=e.target.closest('.cmdk-item');if(it)go(Number(it.getAttribute('data-i')));});
+    cmdList.addEventListener('click',function(e){var it=e.target.closest('.cmdk-item');if(it)go(Number(it.getAttribute('data-i')));});
   }
 
   // 格言切换
