@@ -383,7 +383,8 @@ main{padding-bottom:40px;min-height:64vh;}
 #crystal{width:100%;height:100%;display:block;cursor:grab;touch-action:none;}
 #crystal:active{cursor:grabbing;}
 .crystal-hint{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:.7rem;color:var(--faint);white-space:nowrap;pointer-events:none;}
-.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.b-stats{display:flex;flex-direction:column;}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:12px;flex:1;}
 .stat{padding:18px;border-radius:15px;background:rgba(192,132,252,.06);border:1px solid var(--border);transition:.25s;}
 .stat:hover{border-color:var(--border-hi);background:rgba(192,132,252,.1);}
 .stat .num{font-size:2.1rem;font-weight:800;line-height:1;background:linear-gradient(120deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;}
@@ -402,7 +403,11 @@ main{padding-bottom:40px;min-height:64vh;}
 .chips{display:flex;gap:7px;flex-wrap:wrap;}
 .chip{font-size:.78rem;padding:5px 11px;border-radius:9px;background:rgba(192,132,252,.08);border:1px solid var(--border);color:var(--muted);transition:.2s;}
 .chip:hover{color:var(--text);border-color:var(--border-hi);transform:translateY(-1px);}
-.grid-projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+.grid-projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;flex:1;}
+.b-projects{display:flex;flex-direction:column;}
+.b-blog .post-list.single .post-item{padding:26px 28px;}
+.b-blog .post-list.single .post-item h3{font-size:1.4rem;}
+.b-blog .post-list.single .post-item p{font-size:1rem;}
 .pcard{border-radius:16px;overflow:hidden;border:1px solid var(--border);background:rgba(192,132,252,.05);cursor:pointer;transition:.28s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;position:relative;}
 .pcard:hover{transform:translateY(-5px);border-color:var(--border-hi);box-shadow:var(--glow);}
 .pcover{height:124px;overflow:hidden;position:relative;}
@@ -426,7 +431,7 @@ main{padding-bottom:40px;min-height:64vh;}
 .bubble{padding:11px 14px;border-radius:14px 14px 14px 4px;background:rgba(192,132,252,.08);border:1px solid var(--border);font-size:.85rem;color:var(--muted);}
 .bubble b{color:var(--text);display:block;margin-bottom:2px;font-size:.8rem;}
 .quote-text{font-size:1.15rem;line-height:1.65;font-weight:500;letter-spacing:.2px;}
-.quote-text::before{content:"“";font-size:2.6rem;color:var(--purple);opacity:.5;line-height:0;vertical-align:-.35em;margin-right:4px;}
+.quote-text::before{content:"";display:block;width:26px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--pink),var(--cyan));margin-bottom:14px;}
 .quote-actions{display:flex;gap:8px;margin-top:14px;}
 .portal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
 .portal{display:flex;align-items:center;gap:10px;padding:12px;border-radius:13px;border:1px solid var(--border);background:rgba(192,132,252,.05);transition:.22s;}
@@ -1102,8 +1107,8 @@ function renderHome(settings, data) {
   const quoteCard = '<section class="b b-quote reveal"><div class="eyebrow">灵感碎片</div>' + renderQuoteCard(settings.quotes) + '</section>';
   const msgWall = '<section class="b b-msgwall reveal"><div class="eyebrow">最新留言</div>' + renderMessageWall(messages) + '<div style="margin-top:14px;"><a href="/guestbook">去留言板 →</a></div></section>';
   const portalCard = '<section class="b b-portal reveal"><div class="eyebrow">快捷传送门</div>' + renderPortals(settings) + '</section>';
-  const blogCard = '<section class="b b-blog reveal"><div class="eyebrow">博客 · 最新动态</div><div class="post-list">' +
-    (posts.slice(0, 3).map(renderPostItem).join("") || '<div class="empty">暂无文章</div>') + '</div></section>';
+  const blogItems = posts.slice(0, 3).map(renderPostItem).join("") || '<div class="empty">暂无文章，去后台发布第一篇吧</div>';
+  const blogCard = '<section class="b b-blog reveal"><div class="eyebrow">博客 · 最新动态</div><div class="post-list' + (posts.length <= 1 ? ' single' : '') + '">' + blogItems + '</div></section>';
   const body = '<div class="bento">' + hero + statsCard + nowCard + skillCard + projCard + sideCard + quoteCard + msgWall + portalCard + blogCard + '</div>';
   return layout("首页", settings, body, "home", {
     cmdk: cmdPanel(settings, posts, projects),
