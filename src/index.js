@@ -243,6 +243,27 @@ function ensureSchema(env) {
   return schemaCache.get(db);
 }
 
+// ---------- 一次性安全迁移：仅当仍是旧中文默认示例值时改写为日文 ----------
+// 使用 ja_migrated 标记，保证只执行一次；精确匹配避免覆盖用户自定义内容。
+const jaMigrated = new WeakMap();
+function ensureJaDefaults(env) {
+  const db = env.DB;
+  if (!jaMigrated.has(db)) {
+    jaMigrated.set(db, (async () => {
+      const marker = await db.prepare("SELECT value FROM site_settings WHERE key = ?").bind("ja_migrated").first();
+      if (marker) return;
+      await db.batch([
+        db.prepare("UPDATE site_settings SET value = ? WHERE key = 'headline' AND value = ?")
+          .bind("こんにちは。わたしのデジタル空間へ。", "你好，欢迎来到我的个人空间"),
+        db.prepare("UPDATE site_settings SET value = ? WHERE key = 'bio' AND value = ?")
+          .bind("ブログ記事と制作実績をまとめています。管理画面からいつでも編集できます。", "这里记录我的博客文章与精选作品。登录 /admin 后台即可随时编辑这段简介。"),
+        db.prepare("INSERT OR IGNORE INTO site_settings (key, value) VALUES ('ja_migrated', '1')"),
+      ]);
+    })().catch(() => null));
+  }
+  return jaMigrated.get(db);
+}
+
 // ---------- 设置 ----------
 const SETTINGS_KEYS = ["site_name", "headline", "bio", "github_url", "email", "avatar_url", "skills", "role", "location", "status_text", "now_items", "skill_groups", "timeline_items", "toolkit_items", "bio_long", "quotes", "bilibili_url"];
 const DEFAULT_NOW = [
@@ -1529,6 +1550,7 @@ export default {
   async fetch(request, env) {
     if (!env.DB) return html('<div class="wrap"><h2>データベース未接続</h2><p>Cloudflare Worker の Settings → Bindings で D1 Database を追加し、変数名を <b>DB</b> に設定してください。</p></div>', 500, CACHE_PRIVATE);
     await ensureSchema(env);
+    await ensureJaDefaults(env);
     const url = new URL(request.url);
     const path = url.pathname;
     const method = request.method;
