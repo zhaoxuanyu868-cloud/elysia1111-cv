@@ -475,10 +475,12 @@ const GLOBAL_JS = String.raw`(function(){
   if(btn)btn.addEventListener('click',function(){cur=cur==='dark'?'light':'dark';apply(cur);});
   window.__toast=function(msg){var el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(function(){el.classList.remove('show');},2200);};
 
+  var revealAll=function(){document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});};
   try{
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
     document.querySelectorAll('.reveal').forEach(function(el,i){el.style.transitionDelay=(Math.min(i,8)*45)+'ms';io.observe(el);});
-  }catch(e){document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});}
+  }catch(e){revealAll();}
+  setTimeout(revealAll,1600);
 
   document.addEventListener('click',function(e){
     var b=e.target.closest('.copy-btn');
@@ -523,6 +525,12 @@ const GLOBAL_JS = String.raw`(function(){
   }
 })();`;
 
+function renderHeadline(text) {
+  const raw = String(text || "你好，欢迎来到我的个人空间");
+  const m = raw.match(/^([^，,]+[，,])\s*(.*)$/);
+  if (m && m[2]) return '<em>' + escapeHtml(m[1]) + '</em>' + escapeHtml(m[2]);
+  return escapeHtml(raw) + '<em>。</em>';
+}
 function renderAvatar(settings) {
   const url = safeUrl(settings.avatar_url);
   return '<div class="avatar">' + (url
@@ -658,7 +666,7 @@ function renderHome(settings, data) {
   const hero = '<section class="b b-hero reveal"><div class="eyebrow">Hello, world</div>' +
     '<div class="hero-top">' + renderAvatar(settings) + '<div>' +
     (settings.role ? '<div class="pill">' + escapeHtml(settings.role) + '</div>' : "") +
-    '<h1 class="hero-title">' + escapeHtml(settings.headline).replace(/^你好，?/, "") + '<em> · 你好。</em></h1>' +
+    '<h1 class="hero-title">' + renderHeadline(settings.headline) + '</h1>' +
     '</div></div>' +
     '<p class="hero-desc">' + escapeHtml(settings.bio) + '</p>' +
     '<div class="pill-row">' + statusPills + '</div>' +
