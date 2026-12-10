@@ -5,7 +5,7 @@
 
 const SESSION_COOKIE = "elysia_admin_session";
 const SESSION_TTL = 60 * 60 * 24 * 7;
-const VERSION = "2026.12.10c";
+const VERSION = "2026.12.10d";
 const LIMIT_POSTS = 200;
 const LIMIT_PROJECTS = 200;
 const LIMIT_GUESTBOOK = 100;
@@ -51,8 +51,8 @@ function isPlaygroundUrl(url) {
 }
 function projectKind(p) {
   const t = String(p.tech_stack || "").toLowerCase();
-  if (isBilibiliVideo(p.demo_url) || t.includes("视频") || t.includes("video")) return "video";
-  if (isPlaygroundUrl(p.demo_url) || t.includes("3d") || t.includes("互动") || t.includes("webgl") || t.includes("three")) return "interactive";
+  if (isBilibiliVideo(p.demo_url) || t.includes("视频") || t.includes("動画") || t.includes("video")) return "video";
+  if (isPlaygroundUrl(p.demo_url) || t.includes("3d") || t.includes("互动") || t.includes("インタラクティブ") || t.includes("webgl") || t.includes("three")) return "interactive";
   return "web";
 }
 
@@ -91,14 +91,14 @@ function coverSvg(title, seed, kind) {
       '<path d="M198 74 L198 86 M192 80 L204 80" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>' +
       '<rect x="28" y="120" width="' + (60 + h % 90) + '" height="3" rx="1.5" fill="#fff" opacity=".4"/>';
   }
-  return '<svg class="gen-cover" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="程序化生成封面">' +
+  return '<svg class="gen-cover" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="自動生成カバー">' +
     '<defs><linearGradient id="' + id + 'a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>' +
     '<linearGradient id="' + id + 'b" x1="1" y1="0" x2="0" y2="1"><stop stop-color="' + c2 + '"/><stop offset="1" stop-color="' + c1 + '"/></linearGradient></defs>' +
     '<rect width="400" height="160" fill="url(#' + id + 'a)"/>' + art + '</svg>';
 }
 
 function sigilSvg() {
-  return '<svg viewBox="0 0 120 120" class="sigil" role="img" aria-label="个人徽标">' +
+  return '<svg viewBox="0 0 120 120" class="sigil" role="img" aria-label="パーソナルエンブレム">' +
     '<defs><linearGradient id="sgA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f472b6"/><stop offset=".5" stop-color="#c084fc"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>' +
     '<radialGradient id="sgGlow"><stop stop-color="#c084fc" stop-opacity=".55"/><stop offset="1" stop-color="#c084fc" stop-opacity="0"/></radialGradient></defs>' +
     '<circle cx="60" cy="60" r="50" fill="url(#sgGlow)"/>' +
@@ -128,7 +128,7 @@ function renderMarkdown(md) {
   const text = src.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
     const idx = codeBlocks.length;
     const label = lang ? '<span class="code-lang">' + escapeHtml(lang) + '</span>' : "";
-    codeBlocks.push('<div class="code-wrap"><pre class="code-block">' + label + '<code>' + escapeHtml(code.trimEnd()) + '</code></pre><button class="copy-btn" type="button" data-copy="' + idx + '" aria-label="复制代码">复制</button></div>');
+    codeBlocks.push('<div class="code-wrap"><pre class="code-block">' + label + '<code>' + escapeHtml(code.trimEnd()) + '</code></pre><button class="copy-btn" type="button" data-copy="' + idx + '" aria-label="コードをコピー">コピー</button></div>');
     return '@@CODEBLOCK_' + idx + '@@';
   });
   const lines = text.split("\n");
@@ -172,7 +172,7 @@ function renderMarkdown(md) {
 }
 function tocHtml(toc) {
   if (!toc.length) return "";
-  return '<nav class="toc"><div class="toc-title">目录</div><ul>' + toc.map((t) => '<li class="toc-lv' + t.level + '"><a href="#' + t.id + '">' + escapeHtml(t.title) + '</a></li>').join("") + '</ul></nav>';
+  return '<nav class="toc"><div class="toc-title">目次</div><ul>' + toc.map((t) => '<li class="toc-lv' + t.level + '"><a href="#' + t.id + '">' + escapeHtml(t.title) + '</a></li>').join("") + '</ul></nav>';
 }
 function slugify(input) {
   const base = String(input || "").toLowerCase().trim()
@@ -246,36 +246,36 @@ function ensureSchema(env) {
 // ---------- 设置 ----------
 const SETTINGS_KEYS = ["site_name", "headline", "bio", "github_url", "email", "avatar_url", "skills", "role", "location", "status_text", "now_items", "skill_groups", "timeline_items", "toolkit_items", "bio_long", "quotes", "bilibili_url"];
 const DEFAULT_NOW = [
-  { icon: "◈", label: "构建更聪明的个人知识系统", detail: "持续沉淀" },
-  { icon: "◎", label: "探索 AI Agent 与自动化工作流", detail: "实践中" },
-  { icon: "✦", label: "打磨 WebGL 与前端的视觉细节", detail: "进行中" },
-  { icon: "⌘", label: "把想法变成真实可用的产品", detail: "长期主义" },
+  { icon: "◈", label: "より賢い個人ナレッジ基盤をつくる", detail: "継続中" },
+  { icon: "◎", label: "AI エージェントと自動化の探究", detail: "実践中" },
+  { icon: "✦", label: "WebGL とフロントエンドの表現を磨く", detail: "進行中" },
+  { icon: "⌘", label: "アイデアを使える形に変えていく", detail: "長期視点" },
 ];
 const DEFAULT_SKILLS = [
-  { name: "开发与架构", color: "violet", items: ["TypeScript", "JavaScript", "Cloudflare Workers", "Node.js", "REST API", "SQL"] },
-  { name: "AI 与自动化", color: "cyan", items: ["LLM 应用", "Prompt 工程", "Agent 工作流", "RAG", "自动化脚本"] },
-  { name: "视觉与媒体", color: "pink", items: ["CSS 动画", "SVG", "Figma", "创意编程", "动效设计"] },
-  { name: "语言与工具", color: "gold", items: ["Python", "Git", "Linux", "Docker", "Vim"] },
+  { name: "開発・アーキテクチャ", color: "violet", items: ["TypeScript", "JavaScript", "Cloudflare Workers", "Node.js", "REST API", "SQL"] },
+  { name: "AI・自動化", color: "cyan", items: ["LLM アプリ", "プロンプト設計", "エージェント設計", "RAG", "自動化スクリプト"] },
+  { name: "ビジュアル・メディア", color: "pink", items: ["CSS アニメーション", "SVG", "Figma", "クリエイティブコーディング", "モーションデザイン"] },
+  { name: "言語・ツール", color: "gold", items: ["Python", "Git", "Linux", "Docker", "Vim"] },
 ];
 const DEFAULT_TIMELINE = [
-  { date: "2026", tag: "里程碑", title: "站点全面升级", desc: "重构为沉浸式星晶流光数字空间，加入 3D 星环、创意实验室与命令面板。" },
-  { date: "2025", tag: "探索", title: "深入 AI 应用开发", desc: "系统性实践大模型应用、Agent 工作流与自动化，把工具变成生产力。" },
-  { date: "2024", tag: "项目", title: "搭建个人技术博客", desc: "用 Cloudflare Workers + D1 从零构建全栈博客，零依赖、极速、可持续。" },
-  { date: "至今", tag: "日常", title: "持续学习与创造", desc: "保持好奇，把每一个念头都认真做成看得见的东西。" },
+  { date: "2026", tag: "マイルストーン", title: "サイトを全面リニューアル", desc: "没入感のあるクリスタル空間へ再構築。3D リング、ラボ、コマンドパレットを追加しました。" },
+  { date: "2025", tag: "探究", title: "AI アプリ開発を深掘り", desc: "大規模モデル活用、エージェント設計、自動化を体系的に実践し、道具を戦力に変えてきました。" },
+  { date: "2024", tag: "プロジェクト", title: "個人テックブログを構築", desc: "Cloudflare Workers + D1 でゼロからフルスタックブログを構築。依存ゼロ、高速、持続可能。" },
+  { date: "現在", tag: "日常", title: "学びと創造を続ける", desc: "好奇心を持ち続け、ひとつひとつの着想を丁寧に形にしていく。" },
 ];
 const DEFAULT_TOOLKIT = [
-  { name: "VS Code", desc: "主力编辑器，配一套顺手的主题", url: "https://code.visualstudio.com", icon: "⌘" },
-  { name: "Cloudflare", desc: "边缘计算与部署基座", url: "https://dash.cloudflare.com", icon: "☁" },
-  { name: "Figma", desc: "界面设计与灵感收集", url: "https://figma.com", icon: "◈" },
-  { name: "GitHub", desc: "代码托管与协作", url: "https://github.com", icon: "⌥" },
-  { name: "Raycast", desc: "效率与快捷操作", url: "https://raycast.com", icon: "⌁" },
-  { name: "Obsidian", desc: "双向链接笔记与知识沉淀", url: "https://obsidian.md", icon: "◉" },
+  { name: "VS Code", desc: "メインのエディタ。テーマも好みに調整", url: "https://code.visualstudio.com", icon: "⌘" },
+  { name: "Cloudflare", desc: "エッジコンピューティングと配信基盤", url: "https://dash.cloudflare.com", icon: "☁" },
+  { name: "Figma", desc: "UI デザインとインスピレーション収集", url: "https://figma.com", icon: "◈" },
+  { name: "GitHub", desc: "コードホスティングとコラボレーション", url: "https://github.com", icon: "⌥" },
+  { name: "Raycast", desc: "効率化とショートカット操作", url: "https://raycast.com", icon: "⌁" },
+  { name: "Obsidian", desc: "双方向リンクのノートと知識蓄積", url: "https://obsidian.md", icon: "◉" },
 ];
 const DEFAULT_QUOTES = [
-  "把复杂留给系统，把简单留给使用者。",
-  "光会照亮路，但走路的人得是自己。",
-  "好的设计是无声的，直到你需要它。",
-  "持续做小事，比偶尔做大事更接近自由。",
+  "複雑さはシステムに、シンプルさは使い手に。",
+  "光は道を照らすけれど、歩くのは自分自身。",
+  "良いデザインは静かで、必要なときにそっと応える。",
+  "小さなことを続けるほうが、たまの大仕事より自由に近い。",
 ];
 function parseList(raw, fallback) {
   try {
@@ -289,15 +289,15 @@ async function getSettings(env) {
   for (const r of results || []) map[r.key] = r.value;
   return {
     site_name: map.site_name || "elysia1111.cv",
-    headline: map.headline || "你好，欢迎来到我的个人空间",
-    bio: map.bio || "这里记录我的博客文章与精选作品。",
+    headline: map.headline || "こんにちは。わたしのデジタル空間へ。",
+    bio: map.bio || "ブログ記事と制作実績をまとめています。",
     github_url: map.github_url || "",
     email: map.email || "",
     avatar_url: map.avatar_url || "",
     skills: map.skills || "",
     role: map.role || "",
     location: map.location || "",
-    status_text: map.status_text || "在线 · 正在创造",
+    status_text: map.status_text || "オンライン · 制作中",
     now_items: parseList(map.now_items, DEFAULT_NOW),
     skill_groups: parseList(map.skill_groups, DEFAULT_SKILLS),
     timeline_items: parseList(map.timeline_items, DEFAULT_TIMELINE),
@@ -313,7 +313,7 @@ const STYLE = `
 :root[data-theme="light"]{color-scheme:light;--bg:#f7f4fb;--bg2:#f0ecf8;--glass:rgba(255,255,255,.62);--glass-solid:#ffffff;--card:rgba(255,255,255,.66);--border:rgba(120,90,170,.16);--border-hi:rgba(192,132,252,.6);--text:#1a1730;--muted:#5f5a80;--faint:#8b86a8;--aurora1:rgba(192,132,252,.26);--aurora2:rgba(56,189,248,.18);--aurora3:rgba(244,114,182,.2);--gold-glow:rgba(249,213,161,.3);--shadow:0 24px 60px rgba(90,70,140,.16);--glow:0 0 0 1px rgba(192,132,252,.2),0 16px 50px rgba(192,132,252,.16);}
 *{box-sizing:border-box;}
 html{scroll-behavior:smooth;}
-body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","PingFang SC",sans-serif;background:var(--bg);color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased;position:relative;isolation:isolate;overflow-x:hidden;}
+body{margin:0;min-height:100vh;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.8;letter-spacing:.02em;-webkit-font-smoothing:antialiased;position:relative;isolation:isolate;overflow-x:hidden;}
 body::before{content:"";position:fixed;inset:0;z-index:-3;background:radial-gradient(1000px 620px at 6% -10%,var(--aurora1),transparent 62%),radial-gradient(820px 560px at 94% 0%,var(--aurora2),transparent 58%),radial-gradient(760px 680px at 46% 112%,var(--aurora3),transparent 60%),var(--bg);}
 body::after{content:"";position:fixed;inset:0;z-index:-2;background-image:radial-gradient(rgba(170,175,235,.07) 1px,transparent 1px);background-size:24px 24px;-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 0%,transparent 78%);mask-image:radial-gradient(ellipse at 50% 40%,#000 0%,transparent 78%);pointer-events:none;}
 #dust{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.9;}
@@ -874,8 +874,8 @@ const GLOBAL_JS = String.raw`(function(){
   document.addEventListener('click',function(e){
     var b=e.target.closest('.copy-btn');
     if(b){var pre=b.parentElement.querySelector('code');if(!pre)return;var txt=pre.textContent||'';
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制';},1600);window.__toast('代码已复制');});}
-      else{window.__toast('当前环境不支持剪贴板');}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){b.textContent='コピー完了';setTimeout(function(){b.textContent='コピー';},1600);window.__toast('コードをコピーしました');});}
+      else{window.__toast('この環境ではクリップボードを使えません');}
     }
   });
 
@@ -897,7 +897,7 @@ const GLOBAL_JS = String.raw`(function(){
     function render(){
       var q=(input.value||'').toLowerCase().trim();
       shown=items.filter(function(it){return !q||(it.label+' '+(it.sub||'')).toLowerCase().indexOf(q)>=0;}).slice(0,12);
-      if(!shown.length){cmdList.innerHTML='<div class="cmdk-empty">没有匹配结果</div>';return;}
+      if(!shown.length){cmdList.innerHTML='<div class="cmdk-empty">一致する結果がありません</div>';return;}
       cmdList.innerHTML=shown.map(function(it,i){return '<div class="cmdk-item'+(i===sel?' sel':'')+'" data-i="'+i+'"><span class="cmdk-ic">'+it.icon+'</span><span class="cmdk-label">'+it.label+'<small>'+(it.sub||'')+'</small></span></div>';}).join('');
     }
     function open(){cmdk.classList.add('open');input.value='';sel=0;render();setTimeout(function(){input.focus();},20);}
@@ -925,7 +925,7 @@ const GLOBAL_JS = String.raw`(function(){
 })();`;
 
 function renderHeadline(text) {
-  const raw = String(text || "你好，欢迎来到我的个人空间");
+  const raw = String(text || "こんにちは。わたしのデジタル空間へ。");
   const m = raw.match(/^([^，,]+[，,])\s*(.*)$/);
   if (m && m[2]) return '<em>' + escapeHtml(m[1]) + '</em>' + escapeHtml(m[2]);
   return escapeHtml(raw) + '<em>。</em>';
@@ -934,27 +934,27 @@ function renderHeadline(text) {
 function renderAvatar(settings) {
   const url = safeUrl(settings.avatar_url);
   return '<div class="avatar">' + (url
-    ? '<img src="' + escapeHtml(settings.avatar_url) + '" alt="头像" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" /><div style="display:none;width:100%;height:100%">' + sigilSvg() + '</div>'
+    ? '<img src="' + escapeHtml(settings.avatar_url) + '" alt="アバター" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" /><div style="display:none;width:100%;height:100%">' + sigilSvg() + '</div>'
     : sigilSvg()) + '</div>';
 }
 
 function cmdPanel(settings, posts, projects) {
   const items = [
-    { icon: "⌂", label: "首页", sub: "沉浸式星晶首页", href: "/" },
-    { icon: "✎", label: "博客", sub: "全部文章", href: "/blog" },
-    { icon: "◈", label: "作品集", sub: "精选项目与视频", href: "/projects" },
-    { icon: "✦", label: "创意实验室", sub: "3D 互动体验", href: "/playground" },
-    { icon: "◉", label: "关于与历程", sub: "时间线与工具箱", href: "/about" },
-    { icon: "✉", label: "留言板", sub: "留下你的想法", href: "/guestbook" },
-    { icon: "⚙", label: "管理后台", sub: "站点管理", href: "/admin" },
-    { icon: "◐", label: "切换深浅主题", sub: "切换并记住偏好", theme: true },
+    { icon: "⌂", label: "ホーム", sub: "クリスタルなトップ", href: "/" },
+    { icon: "✎", label: "ブログ", sub: "すべての記事", href: "/blog" },
+    { icon: "◈", label: "制作実績", sub: "プロジェクトと動画", href: "/projects" },
+    { icon: "✦", label: "ラボ", sub: "3D インタラクティブ", href: "/playground" },
+    { icon: "◉", label: "プロフィール", sub: "経歴とツール", href: "/about" },
+    { icon: "✉", label: "ゲストブック", sub: "メッセージを残す", href: "/guestbook" },
+    { icon: "⚙", label: "管理", sub: "サイト管理", href: "/admin" },
+    { icon: "◐", label: "テーマを切り替え", sub: "好みを記憶します", theme: true },
   ];
-  for (const p of (posts || []).slice(0, 40)) items.push({ icon: "✎", label: p.title, sub: "博客文章", href: "/blog/" + encodeURIComponent(p.slug) });
-  for (const p of (projects || []).slice(0, 40)) items.push({ icon: "◈", label: p.title, sub: "作品集项目", href: "/projects" });
+  for (const p of (posts || []).slice(0, 40)) items.push({ icon: "✎", label: p.title, sub: "ブログ記事", href: "/blog/" + encodeURIComponent(p.slug) });
+  for (const p of (projects || []).slice(0, 40)) items.push({ icon: "◈", label: p.title, sub: "プロジェクト", href: "/projects" });
   const data = JSON.stringify(items).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
   return String.raw`<div class="cmdk" id="cmdk">
     <div class="cmdk-box">
-      <input class="cmdk-input" id="cmdkInput" placeholder="搜索文章、作品或快速跳转…" autocomplete="off" />
+      <input class="cmdk-input" id="cmdkInput" placeholder="記事・作品を検索、またはページへ移動…" autocomplete="off" />
       <div class="cmdk-list" id="cmdkList"></div>
     </div>
   </div>
@@ -964,7 +964,7 @@ function cmdPanel(settings, posts, projects) {
 function layout(title, settings, body, active = "", extra = {}) {
   const navItem = (href, label, key) => '<a href="' + href + '" class="' + (active === key ? "active" : "") + '">' + label + '</a>';
   return String.raw`<!doctype html>
-<html lang="zh-CN">
+<html lang="ja">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -980,21 +980,21 @@ ${extra.progress ? '<div class="progress-bar" id="readProgress"></div>' : ""}
   <div class="wrap nav">
     <a class="brand" href="/">${escapeHtml(settings.site_name)}</a>
     <div class="nav-links">
-      ${navItem("/", "首页", "home")}
-      ${navItem("/blog", "博客", "blog")}
-      ${navItem("/projects", "作品集", "projects")}
-      ${navItem("/playground", "实验室", "playground")}
-      ${navItem("/about", "关于", "about")}
-      ${navItem("/guestbook", "留言板", "guestbook")}
+      ${navItem("/", "ホーム", "home")}
+      ${navItem("/blog", "ブログ", "blog")}
+      ${navItem("/projects", "制作実績", "projects")}
+      ${navItem("/playground", "ラボ", "playground")}
+      ${navItem("/about", "プロフィール", "about")}
+      ${navItem("/guestbook", "ゲストブック", "guestbook")}
       ${navItem("/admin", "管理", "admin")}
-      <button class="icon-btn" id="themeToggle" title="切换主题" aria-label="切换深浅主题">◐</button>
+      <button class="icon-btn" id="themeToggle" title="テーマ切替" aria-label="ライト／ダークを切り替え">◐</button>
       <span class="kbd">Ctrl K</span>
     </div>
   </div>
 </header>
 <main class="wrap">${body}</main>
 <footer><div class="wrap footer-in">
-  <span>© ${new Date().getFullYear()} ${escapeHtml(settings.site_name)} · 用好奇心点亮星海</span>
+  <span>© ${new Date().getFullYear()} ${escapeHtml(settings.site_name)} · 好奇心で星海を灯す</span>
   <span>Cloudflare Workers + D1 · v${VERSION}</span>
 </div></footer>
 <div class="toast" id="toast"></div>
@@ -1007,15 +1007,15 @@ ${extra.extraScript || ""}
 }
 // ---------- 组件 ----------
 function kindBadge(kind) {
-  if (kind === "video") return '<span class="badge video">视频</span>';
-  if (kind === "interactive") return '<span class="badge interactive">互动</span>';
+  if (kind === "video") return '<span class="badge video">動画</span>';
+  if (kind === "interactive") return '<span class="badge interactive">インタラクティブ</span>';
   if (kind === "wip") return '<span class="badge wip">WIP</span>';
   return '<span class="badge live">LIVE</span>';
 }
 function renderProjectCard(p) {
   const kind = projectKind(p);
   const tags = String(p.tech_stack || "").split(",").map((t) => t.trim()).filter(Boolean)
-    .filter((t) => !/^(wip|oss|open source|视频|video|3d|互动|interactive)$/i.test(t)).slice(0, 3)
+    .filter((t) => !/^(wip|oss|open source|视频|動画|video|3d|互动|インタラクティブ|interactive)$/i.test(t)).slice(0, 3)
     .map((t) => '<span class="chip">' + escapeHtml(t) + '</span>').join("");
   const cover = safeUrl(p.cover_url)
     ? '<img src="' + escapeHtml(p.cover_url) + '" alt="' + escapeHtml(p.title) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" /><div style="display:none;width:100%;height:100%">' + coverSvg(p.title, p.id, kind) + '</div>'
@@ -1027,7 +1027,7 @@ function renderProjectCard(p) {
 }
 function renderPostItem(post) {
   return '<article class="post-item"><h3><a href="/blog/' + encodeURIComponent(post.slug) + '">' + escapeHtml(post.title) + '</a></h3>' +
-    '<div class="meta">' + escapeHtml((post.created_at || "").slice(0, 10)) + (post.tags ? ' · ' + escapeHtml(post.tags) : "") + ' · 约 ' + estimateReadTime(post.content) + ' 分钟</div>' +
+    '<div class="meta">' + escapeHtml((post.created_at || "").slice(0, 10)) + (post.tags ? ' · ' + escapeHtml(post.tags) : "") + ' · 約 ' + estimateReadTime(post.content) + ' 分</div>' +
     '<p>' + escapeHtml(post.summary) + '</p></article>';
 }
 function renderNowCard(items) {
@@ -1043,33 +1043,33 @@ function renderSkillCard(groups) {
   }).join("");
 }
 function renderStats(postsN, projN, msgN, tagN) {
-  const stats = [[postsN, "篇文章"], [projN, "个作品"], [msgN, "条留言"], [tagN, "个标签"]];
+  const stats = [[postsN, "記事"], [projN, "作品"], [msgN, "メッセージ"], [tagN, "タグ"]];
   return '<div class="stat-grid">' + stats.map((s) =>
     '<div class="stat"><div class="num">' + s[0] + '</div><div class="lbl">' + s[1] + '</div></div>'
   ).join("") + '</div>';
 }
 function renderQuoteCard(quotes) {
-  const arr = (quotes && quotes.length) ? quotes : ["保持好奇，把想法做成看得见的东西。"];
+  const arr = (quotes && quotes.length) ? quotes : ["好奇心を忘れず、着想を形にする。"];
   const data = JSON.stringify(arr).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
   return '<div class="quote-text" id="quoteText" data-quotes="' + escapeHtml(data) + '" data-i="0">' + escapeHtml(arr[0]) + '</div>' +
-    '<div class="quote-actions"><button class="cta ghost" type="button" data-quote-next="1">换一句 ✦</button></div>';
+    '<div class="quote-actions"><button class="cta ghost" type="button" data-quote-next="1">つぎの言葉 ✦</button></div>';
 }
 function renderMessageWall(messages) {
-  if (!messages.length) return '<div class="meta">还没有留言，去留言板抢个沙发吧。</div>';
+  if (!messages.length) return '<div class="meta">まだメッセージはありません。最初のひとことをどうぞ。</div>';
   return '<div class="bubble-wrap">' + messages.slice(0, 3).map((m) =>
     '<div class="bubble"><b>' + escapeHtml(clamp(m.nickname, 12)) + '</b>' + escapeHtml(clamp(stripTags(m.message), 60)) + '</div>'
   ).join("") + '</div>';
 }
 function renderPortals(settings) {
   const items = [
-    { href: "/playground", icon: "✦", t: "创意实验室", s: "3D 互动体验" },
-    { href: "/about", icon: "◉", t: "经历时间线", s: "我的历程" },
-    { href: "/projects", icon: "◈", t: "全部作品", s: "项目合集" },
-    { href: "/guestbook", icon: "✉", t: "留言板", s: "留下足迹" },
+    { href: "/playground", icon: "✦", t: "ラボ", s: "3D インタラクティブ" },
+    { href: "/about", icon: "◉", t: "経歴タイムライン", s: "歩み" },
+    { href: "/projects", icon: "◈", t: "すべての作品", s: "プロジェクト一覧" },
+    { href: "/guestbook", icon: "✉", t: "ゲストブック", s: "足あとを残す" },
   ];
-  if (safeUrl(settings.github_url)) items.push({ href: settings.github_url, icon: "⌥", t: "GitHub", s: "代码仓库", ext: true });
-  if (safeUrl(settings.bilibili_url)) items.push({ href: settings.bilibili_url, icon: "▷", t: "B 站", s: "视频主页", ext: true });
-  if (settings.email) items.push({ href: "mailto:" + settings.email, icon: "✉", t: "邮箱", s: "联系我", ext: true });
+  if (safeUrl(settings.github_url)) items.push({ href: settings.github_url, icon: "⌥", t: "GitHub", s: "リポジトリ", ext: true });
+  if (safeUrl(settings.bilibili_url)) items.push({ href: settings.bilibili_url, icon: "▷", t: "Bilibili", s: "動画チャンネル", ext: true });
+  if (settings.email) items.push({ href: "mailto:" + settings.email, icon: "✉", t: "メール", s: "連絡先", ext: true });
   return '<div class="portal-grid">' + items.slice(0, 6).map((p) =>
     '<a class="portal" href="' + escapeHtml(p.href) + '"' + (p.ext ? ' target="_blank" rel="noopener"' : '') + '><span class="pi">' + p.icon + '</span><span><span class="pt">' + escapeHtml(p.t) + '</span><span class="ps">' + escapeHtml(p.s) + '</span></span></a>'
   ).join("") + '</div>';
@@ -1080,41 +1080,41 @@ function renderHome(settings, data) {
   const { posts, projects, stats, messages } = data;
   const social = [
     safeUrl(settings.github_url) ? '<a class="cta" href="' + escapeHtml(settings.github_url) + '" target="_blank" rel="noopener">GitHub ↗</a>' : "",
-    safeUrl(settings.bilibili_url) ? '<a class="cta" href="' + escapeHtml(settings.bilibili_url) + '" target="_blank" rel="noopener">B 站 ↗</a>' : "",
-    settings.email ? '<a class="cta" href="mailto:' + escapeHtml(settings.email) + '">邮箱 ✉</a>' : "",
+    safeUrl(settings.bilibili_url) ? '<a class="cta" href="' + escapeHtml(settings.bilibili_url) + '" target="_blank" rel="noopener">Bilibili ↗</a>' : "",
+    settings.email ? '<a class="cta" href="mailto:' + escapeHtml(settings.email) + '">メール ✉</a>' : "",
   ].filter(Boolean).join("");
-  const roles = [settings.role || "数字创作者", "全栈开发者", "视觉与动效爱好者", "AI 应用探索者"];
+  const roles = [settings.role || "デジタルクリエイター", "フルスタックエンジニア", "ビジュアルとモーション", "AI アプリの探究者"];
   const rolesJson = JSON.stringify(roles).replace(/</g, "\\u003c");
   const statusPills = [
-    '<span class="pill"><span class="dot"></span>' + escapeHtml(settings.status_text || "在线") + '</span>',
+    '<span class="pill"><span class="dot"></span>' + escapeHtml(settings.status_text || "オンライン") + '</span>',
     settings.location ? '<span class="pill">📍 <b>' + escapeHtml(settings.location) + '</b></span>' : "",
     '<span class="pill clock">🕒 <b id="clock">--:--:--</b></span>',
   ].filter(Boolean).join("");
-  const hero = '<section class="b b-hero reveal"><div class="eyebrow">Digital space · 星晶流光</div>' +
+  const hero = '<section class="b b-hero reveal"><div class="eyebrow">Digital space · クリスタル</div>' +
     '<div class="hero-inner"><div>' +
-    '<div style="display:flex;align-items:center;gap:16px;margin-bottom:6px;">' + renderAvatar(settings) + '<div class="typer"><span>我是&nbsp;</span><span class="tw" data-roles="' + escapeHtml(rolesJson) + '">' + escapeHtml(roles[0]) + '</span></div></div>' +
+    '<div style="display:flex;align-items:center;gap:16px;margin-bottom:6px;">' + renderAvatar(settings) + '<div class="typer"><span>わたしは&nbsp;</span><span class="tw" data-roles="' + escapeHtml(rolesJson) + '">' + escapeHtml(roles[0]) + '</span></div></div>' +
     '<h1 class="hero-title">' + renderHeadline(settings.headline) + '</h1>' +
     '<p class="hero-desc" style="color:var(--muted);margin:0 0 14px;max-width:520px;">' + escapeHtml(settings.bio) + '</p>' +
     '<div class="pill-row">' + statusPills + '</div>' +
-    '<div class="cta-row"><a class="cta primary" href="/projects">探索作品 →</a><a class="cta" href="/playground">进入实验室 ✦</a><a class="cta" href="/guestbook">留言板</a>' + social + '</div>' +
-    '</div><div class="crystal-wrap"><canvas id="crystal" aria-label="可拖拽旋转的 3D 晶体星环"></canvas><div class="crystal-hint">拖拽旋转 · 滚轮缩放</div></div></div>' +
+    '<div class="cta-row"><a class="cta primary" href="/projects">作品を見る →</a><a class="cta" href="/playground">ラボに入る ✦</a><a class="cta" href="/guestbook">ゲストブック</a>' + social + '</div>' +
+    '</div><div class="crystal-wrap"><canvas id="crystal" aria-label="ドラッグで回転できる 3D クリスタルリング"></canvas><div class="crystal-hint">ドラッグで回転 · ホイールで拡大</div></div></div>' +
     '</section>';
-  const statsCard = '<section class="b b-stats reveal"><div class="eyebrow">站点数据</div>' + renderStats(stats.posts, stats.projects, stats.messages, stats.tags) + '</section>';
-  const nowCard = '<section class="b b-now reveal"><div class="eyebrow">Now · 最近在做</div>' + renderNowCard(settings.now_items) + '</section>';
-  const skillCard = '<section class="b b-skills reveal"><div class="eyebrow">技能矩阵</div>' + renderSkillCard(settings.skill_groups) + '</section>';
-  const projCard = '<section class="b b-projects reveal"><div class="eyebrow">精选作品</div>' +
-    '<div class="grid-projects">' + (projects.slice(0, 4).map(renderProjectCard).join("") || '<div class="empty">暂无作品</div>') + '</div>' +
-    '<div style="margin-top:16px;"><a class="cta" href="/projects">查看全部作品 →</a></div></section>';
-  const sideCard = '<aside class="b b-side reveal"><div class="side-card"><div class="eyebrow">最新文章</div>' +
-    (posts.slice(0, 3).map((p) => '<div class="mini-post"><a href="/blog/' + encodeURIComponent(p.slug) + '">' + escapeHtml(p.title) + '</a><div class="m">' + escapeHtml((p.created_at || "").slice(0, 10)) + '</div></div>').join("") || '<div class="meta">暂无文章</div>') +
-    '<div style="margin-top:12px;"><a href="/blog">全部文章 →</a></div></div></aside>';
-  const quoteCard = '<section class="b b-quote reveal"><div class="eyebrow">灵感碎片</div>' + renderQuoteCard(settings.quotes) + '</section>';
-  const msgWall = '<section class="b b-msgwall reveal"><div class="eyebrow">最新留言</div>' + renderMessageWall(messages) + '<div style="margin-top:14px;"><a href="/guestbook">去留言板 →</a></div></section>';
-  const portalCard = '<section class="b b-portal reveal"><div class="eyebrow">快捷传送门</div>' + renderPortals(settings) + '</section>';
-  const blogItems = posts.slice(0, 3).map(renderPostItem).join("") || '<div class="empty">暂无文章，去后台发布第一篇吧</div>';
-  const blogCard = '<section class="b b-blog reveal"><div class="eyebrow">博客 · 最新动态</div><div class="post-list' + (posts.length <= 1 ? ' single' : '') + '">' + blogItems + '</div></section>';
+  const statsCard = '<section class="b b-stats reveal"><div class="eyebrow">サイトデータ</div>' + renderStats(stats.posts, stats.projects, stats.messages, stats.tags) + '</section>';
+  const nowCard = '<section class="b b-now reveal"><div class="eyebrow">Now · 取り組み中</div>' + renderNowCard(settings.now_items) + '</section>';
+  const skillCard = '<section class="b b-skills reveal"><div class="eyebrow">スキルマトリクス</div>' + renderSkillCard(settings.skill_groups) + '</section>';
+  const projCard = '<section class="b b-projects reveal"><div class="eyebrow">Selected Works</div>' +
+    '<div class="grid-projects">' + (projects.slice(0, 4).map(renderProjectCard).join("") || '<div class="empty">作品はまだありません</div>') + '</div>' +
+    '<div style="margin-top:16px;"><a class="cta" href="/projects">すべての作品を見る →</a></div></section>';
+  const sideCard = '<aside class="b b-side reveal"><div class="side-card"><div class="eyebrow">最新の記事</div>' +
+    (posts.slice(0, 3).map((p) => '<div class="mini-post"><a href="/blog/' + encodeURIComponent(p.slug) + '">' + escapeHtml(p.title) + '</a><div class="m">' + escapeHtml((p.created_at || "").slice(0, 10)) + '</div></div>').join("") || '<div class="meta">記事はまだありません</div>') +
+    '<div style="margin-top:12px;"><a href="/blog">すべての記事 →</a></div></div></aside>';
+  const quoteCard = '<section class="b b-quote reveal"><div class="eyebrow">ひらめきの断片</div>' + renderQuoteCard(settings.quotes) + '</section>';
+  const msgWall = '<section class="b b-msgwall reveal"><div class="eyebrow">最新メッセージ</div>' + renderMessageWall(messages) + '<div style="margin-top:14px;"><a href="/guestbook">ゲストブックへ →</a></div></section>';
+  const portalCard = '<section class="b b-portal reveal"><div class="eyebrow">クイックリンク</div>' + renderPortals(settings) + '</section>';
+  const blogItems = posts.slice(0, 3).map(renderPostItem).join("") || '<div class="empty">記事はまだありません。管理画面から公開できます</div>';
+  const blogCard = '<section class="b b-blog reveal"><div class="eyebrow">ブログ · 最新情報</div><div class="post-list' + (posts.length <= 1 ? ' single' : '') + '">' + blogItems + '</div></section>';
   const body = '<div class="bento">' + hero + statsCard + nowCard + skillCard + projCard + sideCard + quoteCard + msgWall + portalCard + blogCard + '</div>';
-  return layout("首页", settings, body, "home", {
+  return layout("ホーム", settings, body, "home", {
     cmdk: cmdPanel(settings, posts, projects),
     extraScript: '<script>' + CRYSTAL_JS + '</script><script>' + PROJ_MODAL_JS + '</script>',
   });
@@ -1124,7 +1124,7 @@ function renderHome(settings, data) {
 const PROJ_MODAL_JS = String.raw`(function(){
   function bvid(s){var m=String(s||'').match(/BV([0-9A-Za-z]{10})/);return m?'BV'+m[1]:'';}
   function iso(iso){return /(\/playground|\/game|three|interactive|demo)/i.test(String(iso||''));}
-  function kind(p){var t=String(p.tech_stack||'').toLowerCase();if(bvid(p.demo_url)||t.indexOf('视频')>=0||t.indexOf('video')>=0)return 'video';if(iso(p.demo_url)||t.indexOf('3d')>=0||t.indexOf('互动')>=0||t.indexOf('webgl')>=0)return 'interactive';return 'web';}
+  function kind(p){var t=String(p.tech_stack||'').toLowerCase();if(bvid(p.demo_url)||t.indexOf('视频')>=0||t.indexOf('動画')>=0||t.indexOf('video')>=0)return 'video';if(iso(p.demo_url)||t.indexOf('3d')>=0||t.indexOf('互动')>=0||t.indexOf('インタラクティブ')>=0||t.indexOf('webgl')>=0)return 'interactive';return 'web';}
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function openModal(projects,id){
     var p=projects.filter(function(x){return x.id===id;})[0];if(!p)return;
@@ -1132,16 +1132,16 @@ const PROJ_MODAL_JS = String.raw`(function(){
     if(k==='video'&&bvid(p.demo_url)){
       var bv=bvid(p.demo_url);
       html+='<div class="embed"><iframe src="https://player.bilibili.com/player.html?bvid='+bv+'&autoplay=0&high_quality=1&danmaku=0" scrolling="no" frameborder="0" allowfullscreen="true"></iframe></div>';
-      html+='<div class="embed-note">B 站官方播放器 · '+bv+'</div>';
-      html+='<div class="cta-row"><a class="cta primary" href="https://www.bilibili.com/video/'+bv+'" target="_blank" rel="noopener">去 B 站看原片 ↗</a></div>';
+      html+='<div class="embed-note">Bilibili 公式プレーヤー · '+bv+'</div>';
+      html+='<div class="cta-row"><a class="cta primary" href="https://www.bilibili.com/video/'+bv+'" target="_blank" rel="noopener">Bilibili で視聴 ↗</a></div>';
     } else if(k==='interactive'&&p.demo_url){
-      html+='<div class="cta-row"><a class="cta primary" href="'+esc(p.demo_url)+'" target="_blank" rel="noopener">站内全屏试玩 ↗</a><a class="cta" href="'+esc(p.demo_url)+'" target="_blank" rel="noopener">新窗口打开 ↗</a></div>';
-      html+='<div class="embed-note" style="margin-top:10px;">互动作品将在新窗口/全屏中运行，体验最佳。</div>';
+      html+='<div class="cta-row"><a class="cta primary" href="'+esc(p.demo_url)+'" target="_blank" rel="noopener">フルスクリーンで試す ↗</a><a class="cta" href="'+esc(p.demo_url)+'" target="_blank" rel="noopener">新しいウィンドウで開く ↗</a></div>';
+      html+='<div class="embed-note" style="margin-top:10px;">インタラクティブ作品は新しいウィンドウまたはフルスクリーンでの実行が最適です。</div>';
     }
     var tags=String(p.tech_stack||'').split(',').map(function(t){return t.trim();}).filter(Boolean).map(function(t){return '<span class="chip">'+esc(t)+'</span>';}).join('');
     var cover=p.cover_url?'<img src="'+esc(p.cover_url)+'" alt=""/>':'';
     document.getElementById('mdCover').innerHTML=cover||'';
-    document.getElementById('mdBody').innerHTML='<div class="eyebrow">项目详情</div><h2>'+esc(p.title)+'</h2><p style="color:var(--muted)">'+esc(p.description)+'</p><div class="chips" style="margin:14px 0;">'+tags+'</div>'+html+(p.repo_url?'<div class="cta-row" style="margin-top:12px;"><a class="cta" href="'+esc(p.repo_url)+'" target="_blank" rel="noopener">查看源码 ↗</a></div>':'');
+    document.getElementById('mdBody').innerHTML='<div class="eyebrow">プロジェクト詳細</div><h2>'+esc(p.title)+'</h2><p style="color:var(--muted)">'+esc(p.description)+'</p><div class="chips" style="margin:14px 0;">'+tags+'</div>'+html+(p.repo_url?'<div class="cta-row" style="margin-top:12px;"><a class="cta" href="'+esc(p.repo_url)+'" target="_blank" rel="noopener">ソースを見る ↗</a></div>':'');
     document.getElementById('projModal').classList.add('open');
   }
   window.__projModal=openModal;
@@ -1154,11 +1154,11 @@ function renderBlog(settings, posts) {
   const tags = [...new Set(posts.flatMap((p) => String(p.tags || "").split(",").map((t) => t.trim()).filter(Boolean)))];
   const clientPosts = posts.map((p) => ({ title: p.title, slug: p.slug, summary: p.summary, tags: p.tags, created_at: p.created_at, read: estimateReadTime(p.content) }));
   const data = JSON.stringify(clientPosts).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
-  const body = String.raw`<h1 class="page-title">博客</h1>
-<p class="page-sub">记录思考、实践与那些值得留下的瞬间。</p>
-<div class="toolbar"><input class="search" id="searchInput" placeholder="搜索文章标题、摘要或标签…" oninput="filterPosts()" /></div>
+  const body = String.raw`<h1 class="page-title">ブログ</h1>
+<p class="page-sub">思考と実践、残しておきたい瞬間を綴ります。</p>
+<div class="toolbar"><input class="search" id="searchInput" placeholder="タイトル・概要・タグで検索…" oninput="filterPosts()" /></div>
 <div class="filter-chips" id="tagBar" style="margin-bottom:22px;">
-  <button class="filter-chip active" data-tag="" onclick="setTag(this,'')">全部</button>
+  <button class="filter-chip active" data-tag="" onclick="setTag(this,'')">すべて</button>
   ${tags.map((t) => '<button class="filter-chip" data-tag="' + escapeHtml(t) + '" onclick="setTag(this,\'' + escapeHtml(t).replace(/'/g, "\\'") + '\')">' + escapeHtml(t) + '</button>').join("")}
 </div>
 <div class="post-list" id="postList"></div>
@@ -1167,10 +1167,10 @@ function renderBlog(settings, posts) {
 var ALL_POSTS=JSON.parse(document.getElementById('postsData').textContent);var ACTIVE_TAG='';
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function setTag(el,t){ACTIVE_TAG=t;document.querySelectorAll('#tagBar .filter-chip').forEach(function(x){x.classList.remove('active');});el.classList.add('active');filterPosts();}
-function filterPosts(){var q=document.getElementById('searchInput').value.toLowerCase().trim();var list=ALL_POSTS.filter(function(p){var tagOk=!ACTIVE_TAG||String(p.tags||'').split(',').map(function(x){return x.trim();}).indexOf(ACTIVE_TAG)>=0;var s=(p.title+' '+p.summary+' '+p.tags).toLowerCase();return tagOk&&(!q||s.indexOf(q)>=0);});document.getElementById('postList').innerHTML=list.map(function(p){return '<article class="post-item"><h3><a href="/blog/'+encodeURIComponent(p.slug)+'">'+esc(p.title)+'</a></h3><div class="meta">'+esc(String(p.created_at||'').slice(0,10))+(p.tags?' · '+esc(p.tags):'')+' · 约 '+p.read+' 分钟</div><p>'+esc(p.summary)+'</p></article>';}).join('')||'<div class="empty">没有匹配的文章</div>';}
+function filterPosts(){var q=document.getElementById('searchInput').value.toLowerCase().trim();var list=ALL_POSTS.filter(function(p){var tagOk=!ACTIVE_TAG||String(p.tags||'').split(',').map(function(x){return x.trim();}).indexOf(ACTIVE_TAG)>=0;var s=(p.title+' '+p.summary+' '+p.tags).toLowerCase();return tagOk&&(!q||s.indexOf(q)>=0);});document.getElementById('postList').innerHTML=list.map(function(p){return '<article class="post-item"><h3><a href="/blog/'+encodeURIComponent(p.slug)+'">'+esc(p.title)+'</a></h3><div class="meta">'+esc(String(p.created_at||'').slice(0,10))+(p.tags?' · '+esc(p.tags):'')+' · 約 '+p.read+' 分</div><p>'+esc(p.summary)+'</p></article>';}).join('')||'<div class="empty">一致する記事がありません</div>';}
 filterPosts();
 </script>`;
-  return layout("博客", settings, body, "blog");
+  return layout("ブログ", settings, body, "blog");
 }
 
 // ---------- 博客详情 ----------
@@ -1178,19 +1178,19 @@ function renderBlogDetail(settings, post, likeCount, prevPost, nextPost) {
   const rendered = renderMarkdown(post.content);
   const read = estimateReadTime(post.content);
   const pn = '<div class="prevnext">' +
-    (prevPost ? '<a class="pn" href="/blog/' + encodeURIComponent(prevPost.slug) + '"><div class="l">← 上一篇</div><div class="t">' + escapeHtml(prevPost.title) + '</div></a>' : '<div></div>') +
-    (nextPost ? '<a class="pn" href="/blog/' + encodeURIComponent(nextPost.slug) + '"><div class="l">下一篇 →</div><div class="t">' + escapeHtml(nextPost.title) + '</div></a>' : '<div></div>') +
+    (prevPost ? '<a class="pn" href="/blog/' + encodeURIComponent(prevPost.slug) + '"><div class="l">← 前の記事</div><div class="t">' + escapeHtml(prevPost.title) + '</div></a>' : '<div></div>') +
+    (nextPost ? '<a class="pn" href="/blog/' + encodeURIComponent(nextPost.slug) + '"><div class="l">次の記事 →</div><div class="t">' + escapeHtml(nextPost.title) + '</div></a>' : '<div></div>') +
     '</div>';
-  const body = String.raw`<a class="cta" href="/blog" style="display:inline-flex;margin-top:30px;">← 返回博客</a>
+  const body = String.raw`<a class="cta" href="/blog" style="display:inline-flex;margin-top:30px;">← ブログに戻る</a>
 <div class="article-layout" style="margin-top:20px;">
   <article class="prose">
-    <div class="meta">${escapeHtml((post.created_at || "").slice(0, 10))}${post.tags ? ' · ' + escapeHtml(post.tags) : ''} · 约 ${read} 分钟阅读</div>
+    <div class="meta">${escapeHtml((post.created_at || "").slice(0, 10))}${post.tags ? ' · ' + escapeHtml(post.tags) : ''} ・約 ${read} 分で読めます</div>
     <h1>${escapeHtml(post.title)}</h1>
     ${post.summary ? '<p style="color:var(--muted);font-size:1.05rem;">' + escapeHtml(post.summary) + '</p>' : ''}
     <div id="postBody">${rendered.html}</div>
     <div class="like-row">
-      <button class="like-btn" id="likeBtn" type="button" data-id="${post.id}"><span class="heart">♡</span> 点赞 <b id="likeCount">${likeCount}</b></button>
-      <span class="meta">如果这篇文章对你有帮助，点个赞吧。</span>
+      <button class="like-btn" id="likeBtn" type="button" data-id="${post.id}"><span class="heart">♡</span> いいね <b id="likeCount">${likeCount}</b></button>
+      <span class="meta">役に立ったら、いいねで応援してください。</span>
     </div>
     ${pn}
   </article>
@@ -1202,13 +1202,13 @@ function renderBlogDetail(settings, post, likeCount, prevPost, nextPost) {
   var liked=false;try{liked=localStorage.getItem('liked-post-${post.id}')==='1';}catch(e){}
   if(liked){btn.classList.add('liked');btn.querySelector('.heart').textContent='♥';}
   btn.addEventListener('click',function(){
-    if(liked){window.__toast('你已经点过赞啦');return;}
+    if(liked){window.__toast('すでにいいね済みです');return;}
     fetch('/api/posts/${post.id}/like',{method:'POST'}).then(function(r){return r.json();}).then(function(d){
       if(d.ok){liked=true;try{localStorage.setItem('liked-post-${post.id}','1');}catch(e){}
         btn.classList.add('liked');btn.querySelector('.heart').textContent='♥';
-        document.getElementById('likeCount').textContent=d.count;window.__toast('感谢点赞！');
-      }else{window.__toast(d.error||'点赞失败');}
-    }).catch(function(){window.__toast('网络错误');});
+        document.getElementById('likeCount').textContent=d.count;window.__toast('いいねをありがとうございます！');
+      }else{window.__toast(d.error||'いいねに失敗しました');}
+    }).catch(function(){window.__toast('通信エラーが発生しました');});
   });
 })();
 </script>`;
@@ -1219,14 +1219,14 @@ function renderBlogDetail(settings, post, likeCount, prevPost, nextPost) {
 function renderProjects(settings, projects) {
   const client = projects.map((p) => ({ id: p.id, title: p.title, description: p.description, tech_stack: p.tech_stack, demo_url: p.demo_url, repo_url: p.repo_url, cover_url: p.cover_url, sort_order: p.sort_order }));
   const data = JSON.stringify(client).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
-  const body = String.raw`<h1 class="page-title">作品集</h1>
-<p class="page-sub">从想法到落地，每一个项目都是一次认真表达。点击卡片查看详情与视频。</p>
-<div class="toolbar"><input class="search" id="projSearch" placeholder="搜索项目名、技术栈或关键词…" oninput="filterProjects()" /></div>
+  const body = String.raw`<h1 class="page-title">制作実績</h1>
+<p class="page-sub">着想から形へ。ひとつひとつのプロジェクトを丁寧に表現しています。カードをクリックすると詳細と動画を確認できます。</p>
+<div class="toolbar"><input class="search" id="projSearch" placeholder="プロジェクト名・技術スタックで検索…" oninput="filterProjects()" /></div>
 <div class="filter-chips" id="projCats" style="margin-bottom:16px;">
-  <button class="filter-chip active" data-cat="all" onclick="setCat(this,'all')">全部</button>
-  <button class="filter-chip" data-cat="web" onclick="setCat(this,'web')">网站与开发</button>
-  <button class="filter-chip" data-cat="video" onclick="setCat(this,'video')">视频作品</button>
-  <button class="filter-chip" data-cat="interactive" onclick="setCat(this,'interactive')">3D 与互动</button>
+  <button class="filter-chip active" data-cat="all" onclick="setCat(this,'all')">すべて</button>
+  <button class="filter-chip" data-cat="web" onclick="setCat(this,'web')">Web・開発</button>
+  <button class="filter-chip" data-cat="video" onclick="setCat(this,'video')">動画作品</button>
+  <button class="filter-chip" data-cat="interactive" onclick="setCat(this,'interactive')">3D・インタラクティブ</button>
 </div>
 <div class="grid-projects" id="projGrid"></div>
 <div class="modal-mask" id="projModal"><div class="modal"><div class="modal-cover" id="mdCover"></div><div class="modal-body" id="mdBody"></div></div></div>
@@ -1235,51 +1235,51 @@ function renderProjects(settings, projects) {
 var PROJECTS=JSON.parse(document.getElementById('projectsData').textContent);var CAT='all';
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function bvid(s){var m=String(s||'').match(/BV([0-9A-Za-z]{10})/);return m?'BV'+m[1]:'';}
-function kindOf(p){var t=String(p.tech_stack||'').toLowerCase();if(bvid(p.demo_url)||t.indexOf('视频')>=0||t.indexOf('video')>=0)return 'video';if(/(\/playground|\/game|three|interactive|demo)/i.test(String(p.demo_url||''))||t.indexOf('3d')>=0||t.indexOf('互动')>=0||t.indexOf('webgl')>=0)return 'interactive';return 'web';}
-function badge(k){if(k==='video')return '<span class="badge video">视频</span>';if(k==='interactive')return '<span class="badge interactive">互动</span>';return '<span class="badge live">LIVE</span>';}
+function kindOf(p){var t=String(p.tech_stack||'').toLowerCase();if(bvid(p.demo_url)||t.indexOf('视频')>=0||t.indexOf('動画')>=0||t.indexOf('video')>=0)return 'video';if(/(\/playground|\/game|three|interactive|demo)/i.test(String(p.demo_url||''))||t.indexOf('3d')>=0||t.indexOf('互动')>=0||t.indexOf('インタラクティブ')>=0||t.indexOf('webgl')>=0)return 'interactive';return 'web';}
+function badge(k){if(k==='video')return '<span class="badge video">動画</span>';if(k==='interactive')return '<span class="badge interactive">インタラクティブ</span>';return '<span class="badge live">LIVE</span>';}
 function cover(t,id,k){var h=2166136261;var s=String(t||'')+'|'+id;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h=h>>>0;var pal=[['#f472b6','#c084fc'],['#c084fc','#38bdf8'],['#38bdf8','#f472b6'],['#f9d5a1','#c084fc']];var p=pal[h%pal.length];var gid='mg'+(h%99999);return '<svg class="gen-cover" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient></defs><rect width="400" height="160" fill="url(#'+gid+')"/><circle cx="200" cy="80" r="'+(34+h%30)+'" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/><circle cx="200" cy="80" r="'+(64+h%24)+'" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><path d="M0 130 Q 100 80 200 130 T 400 130" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/></svg>';}
-function tagsOf(t){return String(t||'').split(',').map(function(x){return x.trim();}).filter(function(x){return x&&!/^(wip|oss|open source|视频|video|3d|互动|interactive)$/i.test(x);});}
+function tagsOf(t){return String(t||'').split(',').map(function(x){return x.trim();}).filter(function(x){return x&&!/^(wip|oss|open source|视频|動画|video|3d|互动|インタラクティブ|interactive)$/i.test(x);});}
 function render(){
   var q=document.getElementById('projSearch').value.toLowerCase().trim();
   var list=PROJECTS.filter(function(p){var k=kindOf(p);var ok=CAT==='all'||k===CAT;var s=(p.title+' '+p.description+' '+p.tech_stack).toLowerCase();return ok&&(!q||s.indexOf(q)>=0);});
   document.getElementById('projGrid').innerHTML=list.map(function(p){var k=kindOf(p);var tags=tagsOf(p.tech_stack).slice(0,4).map(function(t){return '<span class="chip">'+esc(t)+'</span>';}).join('');
     return '<article class="pcard" data-open="'+p.id+'"><div class="pcover">'+(p.cover_url?'<img src="'+esc(p.cover_url)+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';"/><div style="display:none;width:100%;height:100%">'+cover(p.title,p.id,k)+'</div>':cover(p.title,p.id,k))+badge(k)+'</div><div class="pbody"><h3>'+esc(p.title)+'</h3><p>'+esc(p.description)+'</p>'+(tags?'<div class="chips">'+tags+'</div>':'')+'</div></article>';
-  }).join('')||'<div class="empty">没有匹配的项目</div>';
+  }).join('')||'<div class="empty">一致するプロジェクトがありません</div>';
 }
 function setCat(el,c){CAT=c;document.querySelectorAll('#projCats .filter-chip').forEach(function(x){x.classList.remove('active');});el.classList.add('active');render();}
 document.getElementById('projGrid').addEventListener('click',function(e){var c=e.target.closest('[data-open]');if(!c)return;if(e.target.closest('a'))return;if(window.__projModal)window.__projModal(PROJECTS,Number(c.getAttribute('data-open')));});
 render();
 </script>
 <script>${PROJ_MODAL_JS}</script>`;
-  return layout("作品集", settings, body, "projects");
+  return layout("制作実績", settings, body, "projects");
 }
 
 // ---------- 创意实验室 ----------
 function renderPlayground(settings) {
-  const body = String.raw`<h1 class="page-title">创意实验室</h1>
-<p class="page-sub">一个可以随手把玩的 3D 星海。拖拽旋转视角，切换形态，调配属于你的色彩与节奏。</p>
+  const body = String.raw`<h1 class="page-title">ラボ</h1>
+<p class="page-sub">気軽に触れる 3D の星海。ドラッグで視点を回し、形を切り替え、色とリズムを自分好みに。</p>
 <div class="pg-stage">
-  <canvas id="pgCanvas" aria-label="交互式 3D 粒子星海"></canvas>
+  <canvas id="pgCanvas" aria-label="インタラクティブな 3D 粒子の星海"></canvas>
   <div class="pg-hud">
-    <span class="pill"><span class="dot"></span>实时渲染</span>
-    <span class="pill">拖拽旋转</span>
+    <span class="pill"><span class="dot"></span>リアルタイム描画</span>
+    <span class="pill">ドラッグで回転</span>
   </div>
 </div>
 <div class="pg-tools">
-  <span class="pg-label">形态</span>
-  <button class="pg-btn on" data-form="ring">星环</button>
-  <button class="pg-btn" data-form="crystal">水晶</button>
-  <button class="pg-btn" data-form="spiral">螺旋星系</button>
-  <span class="pg-label" style="margin-left:10px;">速度</span>
+  <span class="pg-label">フォルム</span>
+  <button class="pg-btn on" data-form="ring">リング</button>
+  <button class="pg-btn" data-form="crystal">クリスタル</button>
+  <button class="pg-btn" data-form="spiral">スパイラル</button>
+  <span class="pg-label" style="margin-left:10px;">スピード</span>
   <input class="pg-range" id="pgSpeed" type="range" min="0" max="3" step="0.1" value="1" />
   <span class="pg-label">色相</span>
   <input class="pg-range" id="pgHue" type="range" min="0" max="360" step="1" value="320" />
-  <button class="pg-btn" id="pgFull">全屏沉浸 ⛶</button>
+  <button class="pg-btn" id="pgFull">フルスクリーン ⛶</button>
 </div>
-<p class="page-sub" style="margin-top:20px;font-size:.86rem;">这个页面本身就是一块视觉试验田，未来会在这里挂上更多 Three.js 小游戏与互动装置。</p>
+<p class="page-sub" style="margin-top:20px;font-size:.86rem;">このページ自体がビジュアルの実験場です。今後 Three.js のミニゲームやインタラクティブ作品を追加していきます。</p>
 <script>${PLAYGROUND_JS}</script>
 <script>${PLAYGROUND_BIND}</script>`;
-  return layout("创意实验室", settings, body, "playground");
+  return layout("ラボ", settings, body, "playground");
 }
 
 // ---------- 关于 ----------
@@ -1291,16 +1291,16 @@ function renderAbout(settings) {
   const tools = (settings.toolkit_items || []).map((it) =>
     '<a class="tool-card" href="' + escapeHtml(safeUrl(it.url) || "#") + '" target="_blank" rel="noopener"><div class="tool-ic">' + escapeHtml(it.icon || "◈") + '</div><div><h4>' + escapeHtml(it.name || "") + '</h4><p>' + escapeHtml(it.desc || "") + '</p></div></a>'
   ).join("");
-  const body = '<h1 class="page-title">关于与历程</h1><p class="page-sub">一点点来认识我：我是谁、走过哪些路、日常用什么工具。</p>' +
-    '<section class="b reveal" style="margin-bottom:18px;"><div class="eyebrow">自我介绍</div>' +
+  const body = '<h1 class="page-title">プロフィール</h1><p class="page-sub">わたしについて。何をしているか、どんな道を歩いてきたか、日々使っている道具。</p>' +
+    '<section class="b reveal" style="margin-bottom:18px;"><div class="eyebrow">自己紹介</div>' +
     '<div style="display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;">' + renderAvatar(settings) +
     '<div style="flex:1;min-width:240px;"><h2 style="margin:0 0 8px;">' + escapeHtml(settings.role || settings.headline) + '</h2>' +
     '<p style="color:var(--muted);margin:0 0 14px;">' + escapeHtml(settings.bio) + '</p>' +
     (settings.bio_long ? '<p style="color:var(--muted);margin:0 0 14px;">' + escapeHtml(settings.bio_long) + '</p>' : '') +
     '<div class="chips">' + String(settings.skills || "").split(",").map((s) => s.trim()).filter(Boolean).map((s) => '<span class="chip">' + escapeHtml(s) + '</span>').join("") + '</div></div></div></section>' +
-    '<section class="b reveal" style="margin-bottom:18px;"><div class="eyebrow">经历时间线</div><div class="timeline">' + tl + '</div></section>' +
-    '<section class="b reveal"><div class="eyebrow">Uses & Links · 常用工具箱</div><div class="tool-grid">' + tools + '</div></section>';
-  return layout("关于与历程", settings, body, "about");
+    '<section class="b reveal" style="margin-bottom:18px;"><div class="eyebrow">経歴・タイムライン</div><div class="timeline">' + tl + '</div></section>' +
+    '<section class="b reveal"><div class="eyebrow">Uses & Links · ツール＆環境</div><div class="tool-grid">' + tools + '</div></section>';
+  return layout("プロフィール", settings, body, "about");
 }
 
 // ---------- 留言板 ----------
@@ -1312,42 +1312,42 @@ function renderGuestbook(settings, messages) {
     return '<div class="gb-item"><div class="gb-head"><div class="gb-avatar">' + initials + '</div><div><div class="gb-name">' + escapeHtml(m.nickname) + '</div><div class="gb-time">' + escapeHtml((m.created_at || "").replace("T", " ").slice(0, 16)) + '</div></div></div>' +
       '<div class="gb-msg">' + escapeHtml(m.message) + '</div>' + site + '</div>';
   }).join("");
-  const body = String.raw`<h1 class="page-title">留言板</h1>
-<p class="page-sub">留下一句话、一个想法，或只是打个招呼。你的痕迹会留在这里。</p>
+  const body = String.raw`<h1 class="page-title">ゲストブック</h1>
+<p class="page-sub">ひとことでも、考えでも、あいさつだけでも。あなたの足あとがここに残ります。</p>
 <section class="b reveal">
-  <div class="eyebrow">写下留言</div>
+  <div class="eyebrow">メッセージを書く</div>
   <form class="gb-form" id="gbForm">
-    <input class="search" id="gbNick" placeholder="你的昵称 *" maxlength="24" required />
-    <textarea class="search" id="gbMsg" placeholder="想说的话… *" maxlength="500" style="min-height:110px;resize:vertical;" required></textarea>
-    <input class="search" id="gbWeb" placeholder="个人网站（可选）" maxlength="120" />
-    <div><button class="cta primary" type="submit">发布留言</button> <span class="meta" id="gbHint">昵称 2–24 字，内容 2–500 字</span></div>
+    <input class="search" id="gbNick" placeholder="ニックネーム *" maxlength="24" required />
+    <textarea class="search" id="gbMsg" placeholder="メッセージ… *" maxlength="500" style="min-height:110px;resize:vertical;" required></textarea>
+    <input class="search" id="gbWeb" placeholder="Web サイト（任意）" maxlength="120" />
+    <div><button class="cta primary" type="submit">投稿する</button> <span class="meta" id="gbHint">ニックネーム 2〜24 文字、本文 2〜500 文字</span></div>
   </form>
 </section>
-<div class="gb-list" id="gbList">${list || '<div class="empty">还没有留言，来抢个沙发吧。</div>'}</div>
+<div class="gb-list" id="gbList">${list || '<div class="empty">まだメッセージはありません。最初のひとことをどうぞ。</div>'}</div>
 <script>
 (function(){
   var form=document.getElementById('gbForm');
   form.addEventListener('submit',function(e){e.preventDefault();
     var nick=document.getElementById('gbNick').value.trim();var msg=document.getElementById('gbMsg').value.trim();var web=document.getElementById('gbWeb').value.trim();
-    if(nick.length<2||nick.length>24){window.__toast('昵称需 2–24 字');return;}
-    if(msg.length<2||msg.length>500){window.__toast('内容需 2–500 字');return;}
-    var btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='发布中…';
+    if(nick.length<2||nick.length>24){window.__toast('ニックネームは 2〜24 文字で入力してください');return;}
+    if(msg.length<2||msg.length>500){window.__toast('本文は 2〜500 文字で入力してください');return;}
+    var btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='送信中…';
     fetch('/api/guestbook',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:nick,message:msg,website:web})})
       .then(function(r){return r.json().then(function(d){return {s:r.status,d:d};});})
-      .then(function(x){if(x.s===201){window.__toast('留言发布成功');form.reset();setTimeout(function(){location.reload();},700);}else{window.__toast(x.d.error||'发布失败');btn.disabled=false;btn.textContent='发布留言';}})
-      .catch(function(){window.__toast('网络错误');btn.disabled=false;btn.textContent='发布留言';});
+      .then(function(x){if(x.s===201){window.__toast('メッセージを投稿しました');form.reset();setTimeout(function(){location.reload();},700);}else{window.__toast(x.d.error||'投稿に失敗しました');btn.disabled=false;btn.textContent='投稿する';}})
+      .catch(function(){window.__toast('通信エラーが発生しました');btn.disabled=false;btn.textContent='投稿する';});
   });
 })();
 </script>`;
-  return layout("留言板", settings, body, "guestbook");
+  return layout("ゲストブック", settings, body, "guestbook");
 }
 // ---------- 后台 ----------
 function renderAdmin(settings) {
   return String.raw`<!doctype html>
-<html lang="zh-CN">
+<html lang="ja">
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>后台管理 · ${escapeHtml(settings.site_name)}</title>
+<title>管理画面 · ${escapeHtml(settings.site_name)}</title>
 <script>${THEME_INIT}</script>
 <style>
 ${STYLE}
@@ -1380,96 +1380,96 @@ textarea{min-height:150px;font-family:ui-monospace,Menlo,monospace;line-height:1
 <body>
 <div class="wrap" style="padding-top:26px;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--border);padding-bottom:14px;">
-    <div style="font-size:1.2rem;font-weight:700;">后台管理 · <a href="/">返回前台 ↗</a></div>
-    <button class="btn secondary hidden" id="logoutBtn" onclick="logout()">退出登录</button>
+    <div style="font-size:1.2rem;font-weight:700;">管理画面 · <a href="/">サイトへ戻る ↗</a></div>
+    <button class="btn secondary hidden" id="logoutBtn" onclick="logout()">ログアウト</button>
   </div>
   <div id="loginBox" class="panel" style="max-width:420px;margin:70px auto;">
-    <h3>管理员登录</h3>
-    <label>密码（ADMIN_PASSWORD）</label>
-    <input id="pwdInput" type="password" placeholder="输入后台密码" onkeydown="if(event.key==='Enter')login()"/>
-    <div style="margin-top:14px;"><button class="btn" onclick="login()">登录</button></div>
+    <h3>管理者ログイン</h3>
+    <label>パスワード（ADMIN_PASSWORD）</label>
+    <input id="pwdInput" type="password" placeholder="管理パスワードを入力" onkeydown="if(event.key==='Enter')login()"/>
+    <div style="margin-top:14px;"><button class="btn" onclick="login()">ログイン</button></div>
     <p id="loginMsg" style="color:var(--danger);font-size:.86rem;"></p>
   </div>
   <div id="appBox" class="hidden">
     <div class="tabs">
-      <button class="btn" onclick="showTab('posts')">博客</button>
-      <button class="btn secondary" onclick="showTab('projects')">作品集</button>
-      <button class="btn secondary" onclick="showTab('guestbook')">留言板</button>
-      <button class="btn secondary" onclick="showTab('profile')">个人档案</button>
-      <button class="btn secondary" onclick="showTab('settings')">站点设置</button>
+      <button class="btn" onclick="showTab('posts')">ブログ</button>
+      <button class="btn secondary" onclick="showTab('projects')">制作実績</button>
+      <button class="btn secondary" onclick="showTab('guestbook')">ゲストブック</button>
+      <button class="btn secondary" onclick="showTab('profile')">プロフィール</button>
+      <button class="btn secondary" onclick="showTab('settings')">サイト設定</button>
     </div>
 
     <section id="tab-posts">
       <div class="panel">
-        <h3 id="postFormTitle">新建文章</h3>
+        <h3 id="postFormTitle">新規記事</h3>
         <input type="hidden" id="postId"/>
-        <div class="row"><div><label>标题</label><input id="postTitle"/></div><div><label>Slug（留空自动生成）</label><input id="postSlug"/></div></div>
-        <div class="row"><div><label>标签（逗号分隔）</label><input id="postTags"/></div><div><label>状态</label><select id="postPub"><option value="1">已发布</option><option value="0">草稿</option></select></div></div>
-        <label>摘要</label><input id="postSummary"/>
-        <label>正文（Markdown）</label><textarea id="postContent" oninput="renderPreview()" placeholder="# 标题..."></textarea>
-        <div class="actions" style="margin-top:12px;"><button class="btn" onclick="savePost()">保存文章</button><button class="btn secondary" onclick="resetPostForm()">重置</button><button class="btn secondary" onclick="togglePreview()">预览</button></div>
-        <div id="previewBox" class="preview hidden"><div class="meta">实时预览</div><div id="previewContent" class="prose"></div></div>
+        <div class="row"><div><label>タイトル</label><input id="postTitle"/></div><div><label>Slug（空欄なら自動生成）</label><input id="postSlug"/></div></div>
+        <div class="row"><div><label>タグ（カンマ区切り）</label><input id="postTags"/></div><div><label>公開状態</label><select id="postPub"><option value="1">公開中</option><option value="0">下書き</option></select></div></div>
+        <label>概要</label><input id="postSummary"/>
+        <label>本文（Markdown）</label><textarea id="postContent" oninput="renderPreview()" placeholder="# タイトル..."></textarea>
+        <div class="actions" style="margin-top:12px;"><button class="btn" onclick="savePost()">記事を保存</button><button class="btn secondary" onclick="resetPostForm()">リセット</button><button class="btn secondary" onclick="togglePreview()">プレビュー</button></div>
+        <div id="previewBox" class="preview hidden"><div class="meta">リアルタイムプレビュー</div><div id="previewContent" class="prose"></div></div>
       </div>
-      <div class="panel"><h3>全部文章</h3><div id="postList"></div></div>
+      <div class="panel"><h3>すべての記事</h3><div id="postList"></div></div>
     </section>
 
     <section id="tab-projects" class="hidden">
       <div class="panel">
-        <h3 id="projFormTitle">新建作品</h3>
+        <h3 id="projFormTitle">新規作品</h3>
         <input type="hidden" id="projId"/>
-        <div class="row"><div><label>项目名称</label><input id="projTitle"/></div><div><label>技术栈（逗号分隔）</label><input id="projTech"/></div></div>
-        <label>简介</label><input id="projDesc"/>
-        <label>预览链接 / 视频链接</label><input id="projDemo" placeholder="https://... 或 BV 号"/>
-        <div class="hint">预览链接支持普通网址、Three.js 试玩页或 B 站视频链接（填 B 站链接或 BV 号将自动嵌入播放器）。技术栈写「视频」会自动归类为视频作品，写「3D / 互动」会归类为互动作品。</div>
-        <div class="row"><div><label>源码 URL</label><input id="projRepo"/></div><div><label>封面 URL（留空用程序化封面）</label><input id="projCover"/></div></div>
-        <label>排序（越小越前）</label><input id="projOrder" type="number" value="0"/>
-        <div class="actions" style="margin-top:12px;"><button class="btn" onclick="saveProject()">保存作品</button><button class="btn secondary" onclick="resetProjForm()">重置</button></div>
+        <div class="row"><div><label>プロジェクト名</label><input id="projTitle"/></div><div><label>技術スタック（カンマ区切り）</label><input id="projTech"/></div></div>
+        <label>概要</label><input id="projDesc"/>
+        <label>プレビューリンク / 動画リンク</label><input id="projDemo" placeholder="https://... または BV 番号"/>
+        <div class="hint">プレビューリンクは通常の URL、Three.js のデモページ、Bilibili の動画リンクに対応しています（Bilibili の URL または BV 番号を入れると自動でプレーヤーを埋め込みます）。技術スタックに「動画」と書くと動画作品、「3D / インタラクティブ」と書くとインタラクティブ作品に分類されます。</div>
+        <div class="row"><div><label>ソース URL</label><input id="projRepo"/></div><div><label>カバー画像 URL（空欄なら自動生成）</label><input id="projCover"/></div></div>
+        <label>並び順（小さいほど上）</label><input id="projOrder" type="number" value="0"/>
+        <div class="actions" style="margin-top:12px;"><button class="btn" onclick="saveProject()">作品を保存</button><button class="btn secondary" onclick="resetProjForm()">リセット</button></div>
       </div>
-      <div class="panel"><h3>全部作品</h3><div id="projList"></div></div>
+      <div class="panel"><h3>すべての作品</h3><div id="projList"></div></div>
     </section>
 
     <section id="tab-guestbook" class="hidden">
-      <div class="panel"><h3>留言管理</h3><div id="gbAdminList"></div><div class="actions" style="margin-top:14px;"><button class="btn secondary" onclick="loadGuestbook()">刷新列表</button></div></div>
+      <div class="panel"><h3>メッセージ管理</h3><div id="gbAdminList"></div><div class="actions" style="margin-top:14px;"><button class="btn secondary" onclick="loadGuestbook()">一覧を更新</button></div></div>
     </section>
 
     <section id="tab-profile" class="hidden">
       <div class="panel">
-        <h3>个人档案（可视化编辑）</h3>
-        <div class="subhead"><h4>状态文案 · Now / 技能 / 时间线 / 工具箱 / 语录</h4><button class="btn sm secondary" onclick="loadProfile()">从服务器重新载入</button></div>
-        <label>状态文案</label><input id="pfStatus" placeholder="在线 · 正在创造"/>
-        <div class="subhead"><h4>长简介（关于页）</h4></div>
+        <h3>プロフィール（フォーム編集）</h3>
+        <div class="subhead"><h4>ステータス · Now / スキル / 経歴 / ツール / 言葉</h4><button class="btn sm secondary" onclick="loadProfile()">サーバーから再読み込み</button></div>
+        <label>ステータス文言</label><input id="pfStatus" placeholder="オンライン · 制作中"/>
+        <div class="subhead"><h4>詳細プロフィール（プロフィールページ）</h4></div>
         <textarea id="pfBioLong" style="min-height:70px;"></textarea>
-        <div class="subhead"><h4>灵感语录（一行一句）</h4></div>
-        <textarea id="pfQuotes" style="min-height:90px;" placeholder="把复杂留给系统，把简单留给使用者。"></textarea>
-        <div class="subhead"><h4>Now · 最近在做</h4><button class="btn sm secondary" onclick="addRow('nowWrap',rowNow)">+ 添加</button></div>
+        <div class="subhead"><h4>ひらめきの言葉（1 行に 1 つ）</h4></div>
+        <textarea id="pfQuotes" style="min-height:90px;" placeholder="複雑さはシステムに、シンプルさは使い手に。"></textarea>
+        <div class="subhead"><h4>Now · 取り組み中</h4><button class="btn sm secondary" onclick="addRow('nowWrap',rowNow)">+ 追加</button></div>
         <div id="nowWrap"></div>
-        <div class="subhead"><h4>技能矩阵</h4><button class="btn sm secondary" onclick="addRow('skillWrap',rowSkill)">+ 添加分组</button></div>
+        <div class="subhead"><h4>スキルマトリクス</h4><button class="btn sm secondary" onclick="addRow('skillWrap',rowSkill)">+ グループを追加</button></div>
         <div id="skillWrap"></div>
-        <div class="subhead"><h4>经历时间线</h4><button class="btn sm secondary" onclick="addRow('tlWrap',rowTl)">+ 添加节点</button></div>
+        <div class="subhead"><h4>経歴タイムライン</h4><button class="btn sm secondary" onclick="addRow('tlWrap',rowTl)">+ 項目を追加</button></div>
         <div id="tlWrap"></div>
-        <div class="subhead"><h4>工具箱</h4><button class="btn sm secondary" onclick="addRow('toolWrap',rowTool)">+ 添加工具</button></div>
+        <div class="subhead"><h4>ツールボックス</h4><button class="btn sm secondary" onclick="addRow('toolWrap',rowTool)">+ ツールを追加</button></div>
         <div id="toolWrap"></div>
-        <div class="actions" style="margin-top:18px;"><button class="btn" onclick="saveProfile()">保存档案</button><span id="pfMsg" class="meta"></span></div>
+        <div class="actions" style="margin-top:18px;"><button class="btn" onclick="saveProfile()">プロフィールを保存</button><span id="pfMsg" class="meta"></span></div>
       </div>
     </section>
 
     <section id="tab-settings" class="hidden">
       <div class="panel">
-        <h3>站点设置</h3>
-        <div class="row"><div><label>站点名称</label><input id="setSiteName"/></div><div><label>主页大标题</label><input id="setHeadline"/></div></div>
-        <div class="row"><div><label>个人定位</label><input id="setRole"/></div><div><label>所在地</label><input id="setLocation"/></div></div>
-        <label>个人简介（Hero 展示）</label><textarea id="setBio" style="min-height:80px;"></textarea>
-        <label>技能标签（逗号分隔）</label><input id="setSkills"/>
-        <div class="row"><div><label>头像 URL（留空显示 SVG 徽标）</label><input id="setAvatar"/></div><div><label>GitHub 链接</label><input id="setGithub"/></div></div>
-        <div class="row"><div><label>B 站主页链接</label><input id="setBili" placeholder="https://space.bilibili.com/..."/></div><div><label>联系邮箱</label><input id="setEmail"/></div></div>
-        <div class="actions" style="margin-top:14px;"><button class="btn" onclick="saveSettings()">保存设置</button><span id="setMsg" class="meta"></span></div>
+        <h3>サイト設定</h3>
+        <div class="row"><div><label>サイト名</label><input id="setSiteName"/></div><div><label>メインキャッチ</label><input id="setHeadline"/></div></div>
+        <div class="row"><div><label>肩書き</label><input id="setRole"/></div><div><label>所在地</label><input id="setLocation"/></div></div>
+        <label>自己紹介（ヒーローに表示）</label><textarea id="setBio" style="min-height:80px;"></textarea>
+        <label>スキルタグ（カンマ区切り）</label><input id="setSkills"/>
+        <div class="row"><div><label>アバター URL（空欄なら SVG エンブレム）</label><input id="setAvatar"/></div><div><label>GitHub リンク</label><input id="setGithub"/></div></div>
+        <div class="row"><div><label>Bilibili チャンネル</label><input id="setBili" placeholder="https://space.bilibili.com/..."/></div><div><label>連絡先メール</label><input id="setEmail"/></div></div>
+        <div class="actions" style="margin-top:14px;"><button class="btn" onclick="saveSettings()">設定を保存</button><span id="setMsg" class="meta"></span></div>
       </div>
     </section>
   </div>
 </div>
 <script>
 var postsCache=[],projectsCache=[],profile={now_items:[],skill_groups:[],timeline_items:[],toolkit_items:[]};
-async function apiReq(url,opts){opts=opts||{};opts.headers=Object.assign({'Content-Type':'application/json'},opts.headers||{});var res=await fetch(url,opts);var d=await res.json().catch(function(){return{};});if(!res.ok)throw new Error(d.error||'请求失败');return d;}
+async function apiReq(url,opts){opts=opts||{};opts.headers=Object.assign({'Content-Type':'application/json'},opts.headers||{});var res=await fetch(url,opts);var d=await res.json().catch(function(){return{};});if(!res.ok)throw new Error(d.error||'リクエストに失敗しました');return d;}
 async function init(){try{var me=await apiReq('/api/auth/me');if(me.authenticated)showApp();}catch(e){}}
 async function login(){try{await apiReq('/api/auth/login',{method:'POST',body:JSON.stringify({password:document.getElementById('pwdInput').value})});showApp();}catch(e){document.getElementById('loginMsg').textContent=e.message;}}
 async function logout(){await apiReq('/api/auth/logout',{method:'POST'});location.reload();}
@@ -1479,22 +1479,22 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function mdPreview(md){var t=String(md||'').replace(/\r\n/g,'\n');var bs=[];t=t.replace(/\x60\x60\x60([a-zA-Z0-9_-]*)\n([\s\S]*?)\x60\x60\x60/g,function(_,l,c){bs.push('<pre>'+esc(c.trimEnd())+'</pre>');return '@@C'+(bs.length-1)+'@@';});var inl=function(s){return esc(s).replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');};var o=[];t.split('\n').forEach(function(line){if(/^@@C\d+@@$/.test(line.trim())){o.push(line.trim());return;}var h=line.match(/^(#{1,3})\s+(.*)$/);if(h){o.push('<h'+h[1].length+'>'+inl(h[2])+'</h'+h[1].length+'>');return;}if(/^>\s?/.test(line)){o.push('<blockquote>'+inl(line.replace(/^>\s?/,''))+'</blockquote>');return;}if(/^[-*]\s+/.test(line)){o.push('<li>'+inl(line.replace(/^[-*]\s+/,''))+'</li>');return;}if(line.trim())o.push('<p>'+inl(line)+'</p>');});return o.join('\n').replace(/@@C(\d+)@@/g,function(_,i){return bs[Number(i)]||'';});}
 function togglePreview(){document.getElementById('previewBox').classList.toggle('hidden');}
 function renderPreview(){document.getElementById('previewContent').innerHTML=mdPreview(document.getElementById('postContent').value);}
-async function loadPosts(){var d=await apiReq('/api/posts?all=1');postsCache=d.posts;document.getElementById('postList').innerHTML=postsCache.map(function(p){return '<div class="item"><div><strong>'+esc(p.title)+'</strong> <span class="meta">['+(p.published?'已发布':'草稿')+']</span><div class="meta">/'+esc(p.slug)+'</div></div><div class="actions"><button class="btn sm secondary" onclick="editPost('+p.id+')">编辑</button><button class="btn sm danger" onclick="deletePost('+p.id+')">删除</button></div></div>';}).join('')||'<div class="meta">暂无文章</div>';}
-function editPost(id){var p=postsCache.find(function(x){return x.id===id;});if(!p)return;document.getElementById('postFormTitle').textContent='编辑文章 #'+id;var m={postId:p.id,postTitle:p.title,postSlug:p.slug,postTags:p.tags,postSummary:p.summary,postContent:p.content};Object.keys(m).forEach(function(k){document.getElementById(k).value=m[k];});document.getElementById('postPub').value=String(p.published);renderPreview();window.scrollTo({top:0,behavior:'smooth'});}
-function resetPostForm(){document.getElementById('postFormTitle').textContent='新建文章';['postId','postTitle','postSlug','postTags','postSummary','postContent'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('postPub').value='1';document.getElementById('previewContent').innerHTML='';}
-async function savePost(){var id=document.getElementById('postId').value;var p={title:document.getElementById('postTitle').value,slug:document.getElementById('postSlug').value,tags:document.getElementById('postTags').value,published:Number(document.getElementById('postPub').value),summary:document.getElementById('postSummary').value,content:document.getElementById('postContent').value};try{await apiReq(id?'/api/posts/'+id:'/api/posts',{method:id?'PUT':'POST',body:JSON.stringify(p)});resetPostForm();await loadPosts();window.__toast('已保存');}catch(e){alert(e.message);}}
-async function deletePost(id){if(!confirm('确认删除？'))return;await apiReq('/api/posts/'+id,{method:'DELETE'});await loadPosts();}
-async function loadProjects(){var d=await apiReq('/api/projects');projectsCache=d.projects;document.getElementById('projList').innerHTML=projectsCache.map(function(p){return '<div class="item"><div><strong>'+esc(p.title)+'</strong><div class="meta">'+esc(p.tech_stack||'')+' · 排序 '+p.sort_order+'</div></div><div class="actions"><button class="btn sm secondary" onclick="editProject('+p.id+')">编辑</button><button class="btn sm danger" onclick="deleteProject('+p.id+')">删除</button></div></div>';}).join('')||'<div class="meta">暂无作品</div>';}
-function editProject(id){var p=projectsCache.find(function(x){return x.id===id;});if(!p)return;document.getElementById('projFormTitle').textContent='编辑作品 #'+id;var m={projId:p.id,projTitle:p.title,projTech:p.tech_stack,projDesc:p.description,projDemo:p.demo_url,projRepo:p.repo_url,projCover:p.cover_url,projOrder:p.sort_order};Object.keys(m).forEach(function(k){document.getElementById(k).value=m[k];});window.scrollTo({top:0,behavior:'smooth'});}
-function resetProjForm(){document.getElementById('projFormTitle').textContent='新建作品';['projId','projTitle','projTech','projDesc','projDemo','projRepo','projCover'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('projOrder').value='0';}
-async function saveProject(){var id=document.getElementById('projId').value;var p={title:document.getElementById('projTitle').value,tech_stack:document.getElementById('projTech').value,description:document.getElementById('projDesc').value,demo_url:document.getElementById('projDemo').value,repo_url:document.getElementById('projRepo').value,cover_url:document.getElementById('projCover').value,sort_order:Number(document.getElementById('projOrder').value||0)};try{await apiReq(id?'/api/projects/'+id:'/api/projects',{method:id?'PUT':'POST',body:JSON.stringify(p)});resetProjForm();await loadProjects();window.__toast('已保存');}catch(e){alert(e.message);}}
-async function deleteProject(id){if(!confirm('确认删除？'))return;await apiReq('/api/projects/'+id,{method:'DELETE'});await loadProjects();}
-async function loadGuestbook(){var d=await apiReq('/api/guestbook');document.getElementById('gbAdminList').innerHTML=d.messages.map(function(m){var web=m.website?' · <a href="'+esc(m.website)+'" target="_blank" rel="noopener">网站 ↗</a>':'';return '<div class="item"><div><strong>'+esc(m.nickname)+'</strong> <span class="meta">'+esc(String(m.created_at||'').slice(0,16))+'</span><div class="meta">'+esc(m.message)+web+'</div></div><button class="btn sm danger" onclick="delMsg('+m.id+')">删除</button></div>';}).join('')||'<div class="meta">暂无留言</div>';}
-async function delMsg(id){if(!confirm('确认删除这条留言？'))return;await apiReq('/api/guestbook/'+id,{method:'DELETE'});await loadGuestbook();}
-function rowNow(){return '<div class="edit-row"><div class="row"><div><label>图标</label><input class="f-icon" value="◈"/></div><div><label>内容</label><input class="f-label"/></div></div><label>备注</label><input class="f-detail"/><div><button class="btn sm danger" onclick="this.parentElement.remove()">删除项</button></div></div>';}
-function rowSkill(){return '<div class="edit-row"><div class="row"><div><label>分组名</label><input class="f-name"/></div><div><label>颜色(violet/cyan/pink/gold)</label><input class="f-color" value="violet"/></div></div><label>技能（逗号分隔）</label><input class="f-items"/><div><button class="btn sm danger" onclick="this.parentElement.remove()">删除分组</button></div></div>';}
-function rowTl(){return '<div class="edit-row"><div class="row"><div><label>时间</label><input class="f-date"/></div><div><label>标签</label><input class="f-tag"/></div></div><label>标题</label><input class="f-title"/><label>描述</label><input class="f-desc"/><div><button class="btn sm danger" onclick="this.parentElement.remove()">删除节点</button></div></div>';}
-function rowTool(){return '<div class="edit-row"><div class="row"><div><label>图标</label><input class="f-icon" value="◈"/></div><div><label>名称</label><input class="f-name"/></div></div><label>描述</label><input class="f-desc"/><label>网址</label><input class="f-url"/><div><button class="btn sm danger" onclick="this.parentElement.remove()">删除工具</button></div></div>';}
+async function loadPosts(){var d=await apiReq('/api/posts?all=1');postsCache=d.posts;document.getElementById('postList').innerHTML=postsCache.map(function(p){return '<div class="item"><div><strong>'+esc(p.title)+'</strong> <span class="meta">['+(p.published?'公開中':'下書き')+']</span><div class="meta">/'+esc(p.slug)+'</div></div><div class="actions"><button class="btn sm secondary" onclick="editPost('+p.id+')">編集</button><button class="btn sm danger" onclick="deletePost('+p.id+')">削除</button></div></div>';}).join('')||'<div class="meta">記事はまだありません</div>';}
+function editPost(id){var p=postsCache.find(function(x){return x.id===id;});if(!p)return;document.getElementById('postFormTitle').textContent='記事を編集 #'+id;var m={postId:p.id,postTitle:p.title,postSlug:p.slug,postTags:p.tags,postSummary:p.summary,postContent:p.content};Object.keys(m).forEach(function(k){document.getElementById(k).value=m[k];});document.getElementById('postPub').value=String(p.published);renderPreview();window.scrollTo({top:0,behavior:'smooth'});}
+function resetPostForm(){document.getElementById('postFormTitle').textContent='新規記事';['postId','postTitle','postSlug','postTags','postSummary','postContent'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('postPub').value='1';document.getElementById('previewContent').innerHTML='';}
+async function savePost(){var id=document.getElementById('postId').value;var p={title:document.getElementById('postTitle').value,slug:document.getElementById('postSlug').value,tags:document.getElementById('postTags').value,published:Number(document.getElementById('postPub').value),summary:document.getElementById('postSummary').value,content:document.getElementById('postContent').value};try{await apiReq(id?'/api/posts/'+id:'/api/posts',{method:id?'PUT':'POST',body:JSON.stringify(p)});resetPostForm();await loadPosts();window.__toast('保存しました');}catch(e){alert(e.message);}}
+async function deletePost(id){if(!confirm('削除しますか？'))return;await apiReq('/api/posts/'+id,{method:'DELETE'});await loadPosts();}
+async function loadProjects(){var d=await apiReq('/api/projects');projectsCache=d.projects;document.getElementById('projList').innerHTML=projectsCache.map(function(p){return '<div class="item"><div><strong>'+esc(p.title)+'</strong><div class="meta">'+esc(p.tech_stack||'')+' · 並び順 '+p.sort_order+'</div></div><div class="actions"><button class="btn sm secondary" onclick="editProject('+p.id+')">編集</button><button class="btn sm danger" onclick="deleteProject('+p.id+')">削除</button></div></div>';}).join('')||'<div class="meta">作品はまだありません</div>';}
+function editProject(id){var p=projectsCache.find(function(x){return x.id===id;});if(!p)return;document.getElementById('projFormTitle').textContent='作品を編集 #'+id;var m={projId:p.id,projTitle:p.title,projTech:p.tech_stack,projDesc:p.description,projDemo:p.demo_url,projRepo:p.repo_url,projCover:p.cover_url,projOrder:p.sort_order};Object.keys(m).forEach(function(k){document.getElementById(k).value=m[k];});window.scrollTo({top:0,behavior:'smooth'});}
+function resetProjForm(){document.getElementById('projFormTitle').textContent='新規作品';['projId','projTitle','projTech','projDesc','projDemo','projRepo','projCover'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('projOrder').value='0';}
+async function saveProject(){var id=document.getElementById('projId').value;var p={title:document.getElementById('projTitle').value,tech_stack:document.getElementById('projTech').value,description:document.getElementById('projDesc').value,demo_url:document.getElementById('projDemo').value,repo_url:document.getElementById('projRepo').value,cover_url:document.getElementById('projCover').value,sort_order:Number(document.getElementById('projOrder').value||0)};try{await apiReq(id?'/api/projects/'+id:'/api/projects',{method:id?'PUT':'POST',body:JSON.stringify(p)});resetProjForm();await loadProjects();window.__toast('保存しました');}catch(e){alert(e.message);}}
+async function deleteProject(id){if(!confirm('削除しますか？'))return;await apiReq('/api/projects/'+id,{method:'DELETE'});await loadProjects();}
+async function loadGuestbook(){var d=await apiReq('/api/guestbook');document.getElementById('gbAdminList').innerHTML=d.messages.map(function(m){var web=m.website?' · <a href="'+esc(m.website)+'" target="_blank" rel="noopener">サイト ↗</a>':'';return '<div class="item"><div><strong>'+esc(m.nickname)+'</strong> <span class="meta">'+esc(String(m.created_at||'').slice(0,16))+'</span><div class="meta">'+esc(m.message)+web+'</div></div><button class="btn sm danger" onclick="delMsg('+m.id+')">削除</button></div>';}).join('')||'<div class="meta">メッセージはまだありません</div>';}
+async function delMsg(id){if(!confirm('このメッセージを削除しますか？'))return;await apiReq('/api/guestbook/'+id,{method:'DELETE'});await loadGuestbook();}
+function rowNow(){return '<div class="edit-row"><div class="row"><div><label>アイコン</label><input class="f-icon" value="◈"/></div><div><label>内容</label><input class="f-label"/></div></div><label>補足</label><input class="f-detail"/><div><button class="btn sm danger" onclick="this.parentElement.remove()">項目を削除</button></div></div>';}
+function rowSkill(){return '<div class="edit-row"><div class="row"><div><label>グループ名</label><input class="f-name"/></div><div><label>色（violet/cyan/pink/gold）</label><input class="f-color" value="violet"/></div></div><label>スキル（カンマ区切り）</label><input class="f-items"/><div><button class="btn sm danger" onclick="this.parentElement.remove()">グループを削除</button></div></div>';}
+function rowTl(){return '<div class="edit-row"><div class="row"><div><label>時期</label><input class="f-date"/></div><div><label>ラベル</label><input class="f-tag"/></div></div><label>タイトル</label><input class="f-title"/><label>説明</label><input class="f-desc"/><div><button class="btn sm danger" onclick="this.parentElement.remove()">項目を削除</button></div></div>';}
+function rowTool(){return '<div class="edit-row"><div class="row"><div><label>アイコン</label><input class="f-icon" value="◈"/></div><div><label>名称</label><input class="f-name"/></div></div><label>説明</label><input class="f-desc"/><label>URL</label><input class="f-url"/><div><button class="btn sm danger" onclick="this.parentElement.remove()">ツールを削除</button></div></div>';}
 function addRow(wrapId,fn){document.getElementById(wrapId).insertAdjacentHTML('beforeend',fn());}
 function fillRows(wrapId,items,fn,mapper){var w=document.getElementById(wrapId);w.innerHTML='';(items||[]).forEach(function(it){w.insertAdjacentHTML('beforeend',fn());var row=w.lastElementChild;Object.keys(mapper).forEach(function(k){var el=row.querySelector('.'+k);if(el)el.value=it[mapper[k]]==null?'':it[mapper[k]];});});}
 async function loadProfile(){var s=await apiReq('/api/settings');document.getElementById('pfStatus').value=s.status_text||'';document.getElementById('pfBioLong').value=s.bio_long||'';document.getElementById('pfQuotes').value=(s.quotes||[]).join('\n');profile={now_items:s.now_items,skill_groups:s.skill_groups,timeline_items:s.timeline_items,toolkit_items:s.toolkit_items};fillRows('nowWrap',profile.now_items,rowNow,{'f-icon':'icon','f-label':'label','f-detail':'detail'});fillRows('skillWrap',profile.skill_groups,rowSkill,{'f-name':'name','f-color':'color','f-items':'items'});var sw=document.getElementById('skillWrap');Array.from(sw.querySelectorAll('.f-items')).forEach(function(el,i){var g=profile.skill_groups[i];if(g&&Array.isArray(g.items))el.value=g.items.join(',');});fillRows('tlWrap',profile.timeline_items,rowTl,{'f-date':'date','f-tag':'tag','f-title':'title','f-desc':'desc'});fillRows('toolWrap',profile.toolkit_items,rowTool,{'f-icon':'icon','f-name':'name','f-desc':'desc','f-url':'url'});}
@@ -1506,10 +1506,10 @@ async function saveProfile(){
   var tools=readRows('toolWrap',{'f-icon':'icon','f-name':'name','f-desc':'desc','f-url':'url'}).filter(function(x){return x.name;});
   var quotes=String(document.getElementById('pfQuotes').value||'').split('\n').map(function(s){return s.trim();}).filter(Boolean);
   await apiReq('/api/settings',{method:'PUT',body:JSON.stringify({status_text:document.getElementById('pfStatus').value,bio_long:document.getElementById('pfBioLong').value,quotes:JSON.stringify(quotes),now_items:JSON.stringify(now),skill_groups:JSON.stringify(skills),timeline_items:JSON.stringify(tl),toolkit_items:JSON.stringify(tools)})});
-  var m=document.getElementById('pfMsg');m.textContent='已保存';setTimeout(function(){m.textContent='';},2000);window.__toast('档案已保存');
+  var m=document.getElementById('pfMsg');m.textContent='保存しました';setTimeout(function(){m.textContent='';},2000);window.__toast('プロフィールを保存しました');
 }
 async function loadSettings(){var s=await apiReq('/api/settings');var map={setSiteName:'site_name',setHeadline:'headline',setRole:'role',setLocation:'location',setBio:'bio',setSkills:'skills',setAvatar:'avatar_url',setGithub:'github_url',setBili:'bilibili_url',setEmail:'email'};Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el)el.value=s[map[id]]||'';});}
-async function saveSettings(){var s={site_name:document.getElementById('setSiteName').value,headline:document.getElementById('setHeadline').value,role:document.getElementById('setRole').value,location:document.getElementById('setLocation').value,bio:document.getElementById('setBio').value,skills:document.getElementById('setSkills').value,avatar_url:document.getElementById('setAvatar').value,github_url:document.getElementById('setGithub').value,bilibili_url:document.getElementById('setBili').value,email:document.getElementById('setEmail').value};await apiReq('/api/settings',{method:'PUT',body:JSON.stringify(s)});var m=document.getElementById('setMsg');m.textContent='已保存';setTimeout(function(){m.textContent='';},2000);}
+async function saveSettings(){var s={site_name:document.getElementById('setSiteName').value,headline:document.getElementById('setHeadline').value,role:document.getElementById('setRole').value,location:document.getElementById('setLocation').value,bio:document.getElementById('setBio').value,skills:document.getElementById('setSkills').value,avatar_url:document.getElementById('setAvatar').value,github_url:document.getElementById('setGithub').value,bilibili_url:document.getElementById('setBili').value,email:document.getElementById('setEmail').value};await apiReq('/api/settings',{method:'PUT',body:JSON.stringify(s)});var m=document.getElementById('setMsg');m.textContent='保存しました';setTimeout(function(){m.textContent='';},2000);}
 init();
 </script>
 </body>
@@ -1527,7 +1527,7 @@ export { extractBvid, isBilibiliVideo, projectKind };
 
 export default {
   async fetch(request, env) {
-    if (!env.DB) return html('<div class="wrap"><h2>尚未绑定数据库</h2><p>请在 Cloudflare Worker 的 Settings → Bindings 中添加 D1 Database，变量名填 <b>DB</b>。</p></div>', 500, CACHE_PRIVATE);
+    if (!env.DB) return html('<div class="wrap"><h2>データベース未接続</h2><p>Cloudflare Worker の Settings → Bindings で D1 Database を追加し、変数名を <b>DB</b> に設定してください。</p></div>', 500, CACHE_PRIVATE);
     await ensureSchema(env);
     const url = new URL(request.url);
     const path = url.pathname;
@@ -1537,9 +1537,9 @@ export default {
     try {
       // ===== 鉴权 =====
       if (path === "/api/auth/login" && method === "POST") {
-        if (!env.ADMIN_PASSWORD) return json({ error: "尚未设置 ADMIN_PASSWORD，请在 Worker Settings → Secrets 中添加" }, 500, priv);
+        if (!env.ADMIN_PASSWORD) return json({ error: "ADMIN_PASSWORD が未設定です。Worker の Settings → Secrets で設定してください" }, 500, priv);
         const body = await request.json().catch(() => ({}));
-        if (!(await verifyPassword(body.password || "", env.ADMIN_PASSWORD))) return json({ error: "密码错误" }, 401, priv);
+        if (!(await verifyPassword(body.password || "", env.ADMIN_PASSWORD))) return json({ error: "パスワードが違います" }, 401, priv);
         const token = await createSession(env);
         const secure = url.protocol === "https:" ? "; Secure" : "";
         return json({ ok: true, token }, 200, { ...priv, "Set-Cookie": SESSION_COOKIE + "=" + token + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + SESSION_TTL + secure });
@@ -1554,7 +1554,7 @@ export default {
       // ===== 设置 =====
       if (path === "/api/settings" && method === "GET") return json(await getSettings(env), 200, priv);
       if (path === "/api/settings" && method === "PUT") {
-        if (!(await isAuthed(request, env))) return json({ error: "未登录" }, 401, priv);
+        if (!(await isAuthed(request, env))) return json({ error: "ログインが必要です" }, 401, priv);
         const body = await request.json().catch(() => ({}));
         const stmts = SETTINGS_KEYS.filter((k) => typeof body[k] === "string").map((k) =>
           env.DB.prepare("INSERT INTO site_settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(k, body[k].trim())
@@ -1571,30 +1571,30 @@ export default {
         return json({ posts: results || [] }, 200, { "Cache-Control": includeAll ? CACHE_PRIVATE : CACHE_PUBLIC });
       }
       if (path === "/api/posts" && method === "POST") {
-        if (!(await isAuthed(request, env))) return json({ error: "未登录" }, 401, priv);
+        if (!(await isAuthed(request, env))) return json({ error: "ログインが必要です" }, 401, priv);
         const b = await request.json().catch(() => ({}));
         const title = String(b.title || "").trim();
-        if (!title) return json({ error: "标题不能为空" }, 400, priv);
+        if (!title) return json({ error: "タイトルは必須です" }, 400, priv);
         const slug = slugify(b.slug || title);
         try {
           const r = await env.DB.prepare("INSERT INTO posts (slug,title,summary,content,tags,published) VALUES (?,?,?,?,?,?)")
             .bind(slug, title, String(b.summary || "").trim(), String(b.content || ""), String(b.tags || "").trim(), b.published === 0 ? 0 : 1).run();
           return json({ post: await env.DB.prepare("SELECT * FROM posts WHERE id=?").bind(r.meta.last_row_id).first() }, 201, priv);
-        } catch { return json({ error: "创建失败（slug 可能重复）" }, 400, priv); }
+        } catch { return json({ error: "作成に失敗しました（slug が重複している可能性があります）" }, 400, priv); }
       }
       const postIdMatch = path.match(/^\/api\/posts\/(\d+)$/);
       if (postIdMatch && method === "PUT") {
-        if (!(await isAuthed(request, env))) return json({ error: "未登录" }, 401, priv);
+        if (!(await isAuthed(request, env))) return json({ error: "ログインが必要です" }, 401, priv);
         const id = Number(postIdMatch[1]);
         const ex = await env.DB.prepare("SELECT * FROM posts WHERE id=?").bind(id).first();
-        if (!ex) return json({ error: "文章不存在" }, 404, priv);
+        if (!ex) return json({ error: "記事が見つかりません" }, 404, priv);
         const b = await request.json().catch(() => ({}));
         await env.DB.prepare("UPDATE posts SET slug=?,title=?,summary=?,content=?,tags=?,published=?,updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id=?")
           .bind(slugify(b.slug ?? ex.slug), String(b.title ?? ex.title).trim(), String(b.summary ?? ex.summary).trim(), b.content ?? ex.content, String(b.tags ?? ex.tags).trim(), b.published === undefined ? ex.published : (b.published ? 1 : 0), id).run();
         return json({ post: await env.DB.prepare("SELECT * FROM posts WHERE id=?").bind(id).first() }, 200, priv);
       }
       if (postIdMatch && method === "DELETE") {
-        if (!(await isAuthed(request, env))) return json({ error: "未登录" }, 401, priv);
+        if (!(await isAuthed(request, env))) return json({ error: "ログインが必要です" }, 401, priv);
         await env.DB.prepare("DELETE FROM posts WHERE id=?").bind(Number(postIdMatch[1])).run();
         return json({ ok: true }, 200, priv);
       }
@@ -1602,11 +1602,11 @@ export default {
       if (likeMatch && method === "POST") {
         const id = Number(likeMatch[1]);
         const ex = await env.DB.prepare("SELECT id FROM posts WHERE id=?").bind(id).first();
-        if (!ex) return json({ error: "文章不存在" }, 404, priv);
+        if (!ex) return json({ error: "記事が見つかりません" }, 404, priv);
         const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "local";
         const key = "like:" + id + ":" + hashStr(ip);
         const dup = await env.DB.prepare("SELECT token FROM sessions WHERE token=?").bind(key).first();
-        if (dup) return json({ ok: false, error: "你已经点过赞啦" }, 429, priv);
+        if (dup) return json({ ok: false, error: "すでにいいね済みです" }, 429, priv);
         await env.DB.prepare("INSERT INTO sessions (token,expires_at) VALUES (?,?)").bind(key, Math.floor(Date.now() / 1000) + 86400).run().catch(() => {});
         await env.DB.prepare("INSERT INTO post_likes (post_id,count) VALUES (?,1) ON CONFLICT(post_id) DO UPDATE SET count=count+1").bind(id).run();
         const row = await env.DB.prepare("SELECT count FROM post_likes WHERE post_id=?").bind(id).first();
@@ -1619,27 +1619,27 @@ export default {
         return json({ projects: results || [] }, 200, { "Cache-Control": CACHE_PUBLIC });
       }
       if (path === "/api/projects" && method === "POST") {
-        if (!(await isAuthed(request, env))) return json({ error: "未登录" }, 401, priv);
+        if (!(await isAuthed(request, env))) return json({ error: "ログインが必要です" }, 401, priv);
         const b = await request.json().catch(() => ({}));
         const title = String(b.title || "").trim();
-        if (!title) return json({ error: "项目名称不能为空" }, 400, priv);
+        if (!title) return json({ error: "プロジェクト名は必須です" }, 400, priv);
         const r = await env.DB.prepare("INSERT INTO projects (title,description,tech_stack,demo_url,repo_url,cover_url,featured,sort_order) VALUES (?,?,?,?,?,?,?,?)")
           .bind(title, String(b.description || "").trim(), String(b.tech_stack || "").trim(), String(b.demo_url || "").trim(), String(b.repo_url || "").trim(), String(b.cover_url || "").trim(), b.featured === 0 ? 0 : 1, Number(b.sort_order ?? 0)).run();
         return json({ project: await env.DB.prepare("SELECT * FROM projects WHERE id=?").bind(r.meta.last_row_id).first() }, 201, priv);
       }
       const projIdMatch = path.match(/^\/api\/projects\/(\d+)$/);
       if (projIdMatch && method === "PUT") {
-        if (!(await isAuthed(request, env))) return json({ error: "未登录" }, 401, priv);
+        if (!(await isAuthed(request, env))) return json({ error: "ログインが必要です" }, 401, priv);
         const id = Number(projIdMatch[1]);
         const ex = await env.DB.prepare("SELECT * FROM projects WHERE id=?").bind(id).first();
-        if (!ex) return json({ error: "项目不存在" }, 404, priv);
+        if (!ex) return json({ error: "プロジェクトが見つかりません" }, 404, priv);
         const b = await request.json().catch(() => ({}));
         await env.DB.prepare("UPDATE projects SET title=?,description=?,tech_stack=?,demo_url=?,repo_url=?,cover_url=?,featured=?,sort_order=? WHERE id=?")
           .bind(String(b.title ?? ex.title).trim(), String(b.description ?? ex.description).trim(), String(b.tech_stack ?? ex.tech_stack).trim(), String(b.demo_url ?? ex.demo_url).trim(), String(b.repo_url ?? ex.repo_url).trim(), String(b.cover_url ?? ex.cover_url).trim(), b.featured === undefined ? ex.featured : (b.featured ? 1 : 0), b.sort_order === undefined ? ex.sort_order : Number(b.sort_order), id).run();
         return json({ project: await env.DB.prepare("SELECT * FROM projects WHERE id=?").bind(id).first() }, 200, priv);
       }
       if (projIdMatch && method === "DELETE") {
-        if (!(await isAuthed(request, env))) return json({ error: "未登录" }, 401, priv);
+        if (!(await isAuthed(request, env))) return json({ error: "ログインが必要です" }, 401, priv);
         await env.DB.prepare("DELETE FROM projects WHERE id=?").bind(Number(projIdMatch[1])).run();
         return json({ ok: true }, 200, priv);
       }
@@ -1654,23 +1654,23 @@ export default {
         const nickname = stripTags(b.nickname || "").trim();
         const message = stripTags(b.message || "").trim();
         const website = String(b.website || "").trim();
-        if (nickname.length < 2 || nickname.length > 24) return json({ error: "昵称需 2–24 字" }, 400, priv);
-        if (message.length < 2 || message.length > 500) return json({ error: "留言需 2–500 字" }, 400, priv);
-        if (website && !/^https?:\/\//i.test(website)) return json({ error: "网址格式不正确" }, 400, priv);
-        if (website.length > 200) return json({ error: "网址过长" }, 400, priv);
+        if (nickname.length < 2 || nickname.length > 24) return json({ error: "ニックネームは 2〜24 文字で入力してください" }, 400, priv);
+        if (message.length < 2 || message.length > 500) return json({ error: "メッセージは 2〜500 文字で入力してください" }, 400, priv);
+        if (website && !/^https?:\/\//i.test(website)) return json({ error: "URL の形式が正しくありません" }, 400, priv);
+        if (website.length > 200) return json({ error: "URL が長すぎます" }, 400, priv);
         const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "local";
         const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM guestbook WHERE created_at > datetime('now','-10 seconds')").first();
-        if (recent && recent.n >= 3) return json({ error: "发布太频繁，请稍后再试" }, 429, priv);
+        if (recent && recent.n >= 3) return json({ error: "投稿が続いています。しばらくしてからお試しください" }, 429, priv);
         const key = "gb:" + hashStr(ip);
         const dup = await env.DB.prepare("SELECT token FROM sessions WHERE token=?").bind(key).first();
-        if (dup) return json({ error: "你已经留过言啦，请稍后再试" }, 429, priv);
+        if (dup) return json({ error: "すでに投稿済みです。しばらくしてからお試しください" }, 429, priv);
         await env.DB.prepare("INSERT INTO sessions (token,expires_at) VALUES (?,?)").bind(key, Math.floor(Date.now() / 1000) + 60).run().catch(() => {});
         await env.DB.prepare("INSERT INTO guestbook (nickname,message,website) VALUES (?,?,?)").bind(nickname, message, website).run();
         return json({ ok: true }, 201, priv);
       }
       const gbIdMatch = path.match(/^\/api\/guestbook\/(\d+)$/);
       if (gbIdMatch && method === "DELETE") {
-        if (!(await isAuthed(request, env))) return json({ error: "未登录" }, 401, priv);
+        if (!(await isAuthed(request, env))) return json({ error: "ログインが必要です" }, 401, priv);
         await env.DB.prepare("DELETE FROM guestbook WHERE id=?").bind(Number(gbIdMatch[1])).run();
         return json({ ok: true }, 200, priv);
       }
@@ -1701,7 +1701,7 @@ export default {
         const postsRes = await env.DB.prepare("SELECT * FROM posts WHERE published=1 ORDER BY created_at DESC,id DESC LIMIT ?").bind(LIMIT_POSTS).all();
         const posts = postsRes.results || [];
         const idx = posts.findIndex((p) => p.slug === slug);
-        if (idx < 0) return html(layout("404", settings, '<h1 class="page-title">404 · 文章不存在</h1><p><a class="cta" href="/blog">← 返回博客</a></p>', "blog"), 404);
+        if (idx < 0) return html(layout("404", settings, '<h1 class="page-title">404 · 記事が見つかりません</h1><p><a class="cta" href="/blog">← ブログに戻る</a></p>', "blog"), 404);
         const post = posts[idx];
         const likeRow = await env.DB.prepare("SELECT count FROM post_likes WHERE post_id=?").bind(post.id).first();
         return html(renderBlogDetail(settings, post, likeRow ? likeRow.count : 0, posts[idx + 1], posts[idx - 1]));
@@ -1718,9 +1718,9 @@ export default {
       }
       if (path === "/admin" && method === "GET") return html(renderAdmin(settings), 200, CACHE_PRIVATE);
 
-      return html(layout("404", settings, '<h1 class="page-title">404 · 页面不存在</h1><p><a class="cta" href="/">← 返回首页</a></p>'), 404);
+      return html(layout("404", settings, '<h1 class="page-title">404 · ページが見つかりません</h1><p><a class="cta" href="/">← ホームに戻る</a></p>'), 404);
     } catch (err) {
-      return html('<div class="wrap"><h2>运行出错</h2><pre>' + escapeHtml(String(err)) + '</pre></div>', 500, CACHE_PRIVATE);
+      return html('<div class="wrap"><h2>エラーが発生しました</h2><pre>' + escapeHtml(String(err)) + '</pre></div>', 500, CACHE_PRIVATE);
     }
   },
 };
