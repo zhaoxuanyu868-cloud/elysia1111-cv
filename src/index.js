@@ -401,7 +401,7 @@ function renderPostItem(post) {
 }
 
 function renderAdmin(settings) {
-  return `<!doctype html>
+  return String.raw`<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
