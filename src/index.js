@@ -5,7 +5,7 @@
 
 const SESSION_COOKIE = "elysia_admin_session";
 const SESSION_TTL = 60 * 60 * 24 * 7;
-const VERSION = "2026.12.13a";
+const VERSION = "2026.12.13b";
 const LIMIT_POSTS = 200;
 const LIMIT_PROJECTS = 200;
 const LIMIT_GUESTBOOK = 100;
@@ -1075,12 +1075,20 @@ textarea.code-ed{min-height:160px;font-family:var(--mono);font-size:.85rem;}
   .telemetry{grid-template-columns:repeat(3,1fr);}
   .tel-cell{border-bottom:1px solid var(--line);}
 }
+@media(max-width:960px){
+  .site-header{height:auto;}
+  .nav{flex-wrap:wrap;height:auto;padding:9px 14px;gap:8px;}
+  .brand-box{order:1;}
+  .nav-controls{order:2;margin-left:auto;}
+  .nav-links{order:3;flex:0 0 100%;width:100%;border-top:1px solid var(--line);padding-top:7px;gap:4px;}
+}
 @media(max-width:680px){
   .shell,.nav,.site-footer{border-left:0;border-right:0;}
-  .nav{padding:0 12px;gap:8px;}
+  .nav{padding:9px 12px;gap:7px;}
+  .brand{font-size:.86rem;}
   .brand-sub{display:none;}
-  .nav-links a{padding:6px 8px;font-size:.7rem;}
-  .ctrl-btn .cmd-txt{display:none;}
+  .nav-links a{padding:5px 9px;font-size:.71rem;}
+  .ctrl-btn{padding:0 8px;font-size:.7rem;}
   .sec-head,.sec-title-row,.filter-bar,.notes-toolbar,.tl-col,.a4-col,.gb-col,.contact-col,.adm-panel{padding-left:16px;padding-right:16px;}
   .work-info{padding:18px 16px;}
   .note-row{grid-template-columns:1fr;gap:6px;padding:16px;}
@@ -1089,6 +1097,10 @@ textarea.code-ed{min-height:160px;font-family:var(--mono);font-size:.85rem;}
   .telemetry{grid-template-columns:repeat(2,1fr);}
   .tl-row{grid-template-columns:1fr;gap:4px;}
   .cv-sheet{padding:20px 18px;}
+}
+@media(max-width:420px){
+  .seg-btn{padding:5px 7px;font-size:.68rem;}
+  .ctrl-btn{padding:0 7px;font-size:.68rem;height:28px;}
 }
 
 /* Print Stylesheet for A4 CV Export */
@@ -2296,6 +2308,7 @@ function layout(title, settings, body, active = "", extra = {}) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#07070A" />
+<link rel="icon" href="/favicon.ico" type="image/svg+xml" />
 <title>${escapeHtml(title)} · ${escapeHtml(settings.site_name)}</title>
 <script>${THEME_INIT}</script>
 <style>${STYLE}</style>
@@ -3042,6 +3055,7 @@ function renderAdmin(settings) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" href="/favicon.ico" type="image/svg+xml" />
 <title>ADMIN // ${escapeHtml(settings.site_name)}</title>
 <script>${THEME_INIT}</script>
 <style>${STYLE}</style>
@@ -3385,13 +3399,25 @@ init();
 
 // ---------- Router ----------
 async function routeRequest(request, env, method) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  if (path === "/favicon.ico" && method === "GET") {
+    const icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#07070A"/><polygon points="16,4 28,16 16,28 4,16" fill="none" stroke="#38BDF8" stroke-width="2"/><rect x="13" y="13" width="6" height="6" fill="#F472B6"/></svg>';
+    return new Response(icon, {
+      status: 200,
+      headers: {
+        "Content-Type": "image/svg+xml; charset=utf-8",
+        "Cache-Control": "public, max-age=86400",
+        "X-Content-Type-Options": "nosniff",
+        "X-Worker-Version": VERSION,
+      },
+    });
+  }
   if (!env.DB) {
     return html('<div class="wrap"><h2>Database Not Connected</h2><p>Bind D1 Database as <b>DB</b> in Cloudflare Worker Settings.</p></div>', 500, CACHE_PRIVATE);
   }
   await ensureSchema(env);
   await ensureJaDefaults(env);
-  const url = new URL(request.url);
-  const path = url.pathname;
   const priv = { "Cache-Control": CACHE_PRIVATE };
 
   // ===== Auth =====
