@@ -4,7 +4,7 @@
 
 const SESSION_COOKIE = "elysia_admin_session";
 const SESSION_TTL = 60 * 60 * 24 * 7;
-const VERSION = "2026.12.18d";
+const VERSION = "2026.12.18e";
 const LIMIT_POSTS = 200;
 const LIMIT_PROJECTS = 200;
 const LIMIT_GUESTBOOK = 100;
@@ -2812,7 +2812,8 @@ async function routeRequest(request, env, method) {
       }, 200, priv);
     }
 
-    const { results: projRows } = await env.DB.prepare("SELECT title, title_zh, category, tech_stack, description, description_zh FROM projects ORDER BY sort_order ASC, id ASC LIMIT 8").all();
+    let projRows = [];
+    try { const r = await env.DB.prepare("SELECT * FROM projects ORDER BY sort_order ASC, id ASC LIMIT 8").all(); projRows = r?.results || []; } catch (_) {}
     const worksSummary = (projRows || []).map((p, i) =>
       `${i + 1}. ${p.title_zh || p.title} (${p.title}) [${p.category}] — ${p.tech_stack || ""}: ${(p.description_zh || p.description || "").slice(0, 120)}`
     ).join("\n");
