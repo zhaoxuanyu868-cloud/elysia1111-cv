@@ -4,7 +4,7 @@
 
 const SESSION_COOKIE = "elysia_admin_session";
 const SESSION_TTL = 60 * 60 * 24 * 7;
-const VERSION = "2026.12.18j";
+const VERSION = "2026.12.18k";
 const LIMIT_POSTS = 200;
 const LIMIT_PROJECTS = 200;
 const LIMIT_GUESTBOOK = 100;
@@ -1991,9 +1991,8 @@ const LIVE2D_WIDGET_JS = String.raw`(function(){
   function showQuickBubble(text,ms){
     bubbleText.textContent=text;
     bubble.classList.add('show');
-    var now=performance.now();
-    talkUntil=now+(ms||3200);
-    nodUntil=now+720;
+    startSpeech(text,ms||2800);
+    nodUntil=performance.now()+620;
     clearTimeout(bubbleTimer);
     bubbleTimer=setTimeout(function(){bubble.classList.remove('show');},(ms||3200)+1800);
   }
@@ -2022,9 +2021,8 @@ const LIVE2D_WIDGET_JS = String.raw`(function(){
         history.push({role:'user',content:msg},{role:'assistant',content:reply});
         if(history.length>12)history=history.slice(-12);
       }
-      var now=performance.now();
-      talkUntil=now+Math.min(7200,Math.max(2400,reply.length*72));
-      nodUntil=now+780;
+      startSpeech(reply);
+      nodUntil=performance.now()+680;
     }catch(err){
       waitEl.classList.remove('thinking');
       waitEl.textContent=zh?'网络连接超时，请再试一次。':'通信がタイムアウトしました。もう一度お試しください。';
@@ -2068,24 +2066,70 @@ const LIVE2D_WIDGET_JS = String.raw`(function(){
     }
   });
 
-  // Pointer tracking + smooth 2nd-order springs
+  // Organic speech syllable timeline + natural motion
+  var mouthBuf=document.createElement('canvas');
+  mouthBuf.width=220;mouthBuf.height=140;
+  var mctx=mouthBuf.getContext('2d');
+
+  var speechSegs=[], speechStart=0, speechDur=0;
+  var VSHAPE={
+    A:{sx:1.02,sy:1.04,pout:0},
+    I:{sx:1.08,sy:0.62,pout:0},
+    U:{sx:0.94,sy:0.86,pout:1},
+    E:{sx:1.04,sy:0.84,pout:0},
+    O:{sx:0.96,sy:0.98,pout:0.75}
+  };
+  var VLIST=['A','E','I','O','U'];
+  function pickVowel(ch,idx){
+    if(/[aあかさたなはまやらわがざだばぱぁ]/i.test(ch))return 'A';
+    if(/[iいきしちにひみりぎじぢびぴぃ]/i.test(ch))return 'I';
+    if(/[uうくすつぬふむゆるぐずづぶぷぅ]/i.test(ch))return 'U';
+    if(/[eえけせてねへめれげぜでべぺぇ]/i.test(ch))return 'E';
+    if(/[oおこそとのほもよろをごぞどぼぽぉ]/i.test(ch))return 'O';
+    var h=(ch.charCodeAt(0)*31+idx*17)%5;
+    return VLIST[h];
+  }
+  function startSpeech(text,maxMs){
+    var s=String(text||'').slice(0,95);
+    var segs=[], t=0, cap=maxMs||7200;
+    for(var i=0;i<s.length&&t<cap;i++){
+      var ch=s[i];
+      if(/[\s]/.test(ch)){segs.push({t0:t,t1:t+95,amp:0,v:'A',pause:true});t+=95;continue;}
+      if(/[，,、；;：:]/.test(ch)){segs.push({t0:t,t1:t+210,amp:0,v:'A',pause:true});t+=210;continue;}
+      if(/[。！？.!?]/.test(ch)){segs.push({t0:t,t1:t+330,amp:0,v:'A',pause:true,beat:true});t+=330;continue;}
+      var dur=105+((ch.charCodeAt(0)+i*13)%38);
+      var v=pickVowel(ch,i);
+      var amp=0.34+((ch.charCodeAt(0)*7+i*19)%34)/100;
+      segs.push({t0:t,t1:t+dur,amp:amp,v:v,pause:false});
+      t+=dur+16;
+    }
+    if(!segs.length){segs.push({t0:0,t1:900,amp:0.45,v:'A',pause:false});t=900;}
+    speechSegs=segs;
+    speechStart=performance.now();
+    speechDur=t;
+    talkUntil=speechStart+t;
+  }
+
+  // Pointer tracking + micro-saccades + smooth 2nd-order springs
   var targetX=0, targetY=0, curX=0, curY=0;
   var prevX=0, prevY=0;
   var ahogeAng=0, ahogeVel=0;
   var hairX=0, hairVel=0;
-  var nextBlink=performance.now()+2400;
-  var blinkEnd=0;
+  var curMouth=0, curMSx=1, curMSy=1, curPout=0, curBrow=0, curTilt=0;
+  var nextBlink=performance.now()+2200, blinkStart=0;
+  var blinkDur=175;
   var lastMove=performance.now();
+  var saccadeX=0, saccadeY=0, nextSaccade=performance.now()+1800;
 
   window.addEventListener('pointermove',function(e){
     if(collapsed)return;
     var rect=stage.getBoundingClientRect();
     var cx=rect.left+rect.width*0.5;
     var cy=rect.top+rect.height*0.36;
-    var dx=(e.clientX-cx)/Math.max(window.innerWidth*0.42,260);
-    var dy=(e.clientY-cy)/Math.max(window.innerHeight*0.42,220);
-    targetX=Math.max(-1,Math.min(1,dx));
-    targetY=Math.max(-1,Math.min(1,dy));
+    var dx=(e.clientX-cx)/Math.max(window.innerWidth*0.44,260);
+    var dy=(e.clientY-cy)/Math.max(window.innerHeight*0.44,220);
+    targetX=Math.max(-0.85,Math.min(0.85,dx));
+    targetY=Math.max(-0.75,Math.min(0.75,dy));
     lastMove=performance.now();
   },{passive:true});
 
@@ -2124,7 +2168,7 @@ const LIVE2D_WIDGET_JS = String.raw`(function(){
     ctx.restore();
   }
 
-  function drawClippedEye(side,hx,hy,headRot,gx,gy){
+  function drawClippedEye(side,hx,hy,headRot,gx,gy,openRatio){
     var sc=PMAP['eye_'+side+'_sclera'];
     var ir=PMAP['eye_'+side+'_iris'];
     var h1=PMAP['eye_'+side+'_highlight_main'];
@@ -2143,10 +2187,91 @@ const LIVE2D_WIDGET_JS = String.raw`(function(){
     if(h1)ectx.drawImage(atlas,h1[3],h1[4],h1[5],h1[6],h1[7]-ox+gx*0.7,h1[8]-oy+gy*0.7,h1[9],h1[10]);
     ectx.globalCompositeOperation='source-over';
 
+    var sy=openRatio<0.98?(0.26+0.74*openRatio):1;
+    var cy=sc[12];
     ctx.save();
     ctx.translate(876+hx,752+hy);
     ctx.rotate(headRot);
+    if(sy!==1){
+      ctx.translate(0,cy-752);
+      ctx.scale(1,sy);
+      ctx.translate(0,-(cy-752));
+    }
     ctx.drawImage(eyeBuf,0,0,bw,bh,ox-876,oy-752,bw,bh);
+    ctx.restore();
+  }
+
+  function drawNaturalMouth(dx,dy,openV,formSx,formSy,poutAmt){
+    var mc=PMAP.mouth_closed, cav=PMAP.mouth_cavity, tng=PMAP.mouth_tongue;
+    var tth=PMAP.mouth_teeth, lip=PMAP.mouth_lip_open, pout=PMAP.mouth_pout;
+    if(!mc||!cav)return;
+    if(openV<=0.045){
+      drawPart(mc,dx,dy);
+      return;
+    }
+    if(openV<0.20){
+      var fadeOut=1-(openV-0.045)/0.155;
+      drawPart(mc,dx,dy+(1-fadeOut)*2,0,1,1,fadeOut*0.9);
+    }
+    var openAlpha=openV<0.18?Math.min(1,(openV-0.045)/0.135):1;
+    var pBlend=Math.max(0,Math.min(1,poutAmt||0));
+    if(pBlend>0.45&&pout){
+      var psx=0.70*formSx;
+      var psy=(0.40+openV*0.44)*formSy;
+      ctx.save();
+      ctx.globalAlpha=openAlpha;
+      ctx.translate(875.5+dx,677+dy);
+      ctx.scale(psx,psy);
+      ctx.drawImage(atlas,pout[3],pout[4],pout[5],pout[6],pout[7]-875.5,pout[8]-664,pout[9],pout[10]);
+      ctx.restore();
+      return;
+    }
+    var sx=(0.56+openV*0.17)*formSx;
+    var sy=(0.18+openV*0.56)*formSy;
+    var bx=790, by=650, bw=172, bh=104;
+    if(mouthBuf.width<bw)mouthBuf.width=bw;
+    if(mouthBuf.height<bh)mouthBuf.height=bh;
+    mctx.clearRect(0,0,bw,bh);
+    var ax0=875.5-bx, ay0=678-by;
+
+    mctx.save();
+    mctx.globalCompositeOperation='source-over';
+    mctx.translate(ax0,ay0);
+    mctx.scale(sx,sy);
+    mctx.drawImage(atlas,cav[3],cav[4],cav[5],cav[6],cav[7]-875.5,cav[8]-661,cav[9],cav[10]);
+    mctx.restore();
+
+    mctx.save();
+    mctx.globalCompositeOperation='source-atop';
+    if(tng){
+      mctx.save();
+      mctx.translate(ax0,ay0+5.5*sy);
+      mctx.scale(sx*0.94,sy*0.88);
+      mctx.drawImage(atlas,tng[3],tng[4],tng[5],tng[6],tng[7]-875.5,tng[8]-661,tng[9],tng[10]);
+      mctx.restore();
+    }
+    if(tth&&openV>0.22){
+      var ta=Math.min(0.85,(openV-0.22)/0.34);
+      mctx.save();
+      mctx.globalAlpha=ta;
+      mctx.translate(ax0,ay0);
+      mctx.scale(sx*0.92,Math.min(0.66,sy*0.95));
+      mctx.drawImage(atlas,tth[3],tth[4],tth[5],tth[6],tth[7]-875.5,tth[8]-661,tth[9],tth[10]);
+      mctx.restore();
+    }
+    mctx.restore();
+
+    if(lip){
+      mctx.save();
+      mctx.globalCompositeOperation='source-over';
+      mctx.translate(ax0,ay0);
+      mctx.scale(sx,sy);
+      mctx.drawImage(atlas,lip[3],lip[4],lip[5],lip[6],lip[7]-875.5,lip[8]-661,lip[9],lip[10]);
+      mctx.restore();
+    }
+    ctx.save();
+    ctx.globalAlpha=openAlpha;
+    ctx.drawImage(mouthBuf,0,0,bw,bh,bx+dx,by+dy,bw,bh);
     ctx.restore();
   }
 
@@ -2158,47 +2283,81 @@ const LIVE2D_WIDGET_JS = String.raw`(function(){
     lastTs=ts;
 
     if(thinking){
-      targetX=0.35*Math.sin(ts*0.0022);
-      targetY=-0.28;
-    }else if(ts-lastMove>4500){
-      targetX=Math.sin(ts*0.00055)*0.45;
-      targetY=Math.cos(ts*0.00042)*0.22-0.05;
+      targetX=0.22*Math.sin(ts*0.0016)+0.16;
+      targetY=-0.20;
+    }else if(ts-lastMove>3800){
+      if(ts>=nextSaccade){
+        saccadeX=(Math.random()-0.5)*0.52;
+        saccadeY=(Math.random()-0.5)*0.24-0.03;
+        nextSaccade=ts+2000+Math.random()*2400;
+      }
+      targetX=saccadeX;
+      targetY=saccadeY;
     }
 
-    var ease=1-Math.exp(-dt*7.5);
+    var ease=1-Math.exp(-dt*6.2);
     prevX=curX;prevY=curY;
     curX+=(targetX-curX)*ease;
     curY+=(targetY-curY)*ease;
     var vx=(curX-prevX)/Math.max(dt,0.008);
 
-    var forceA=-vx*0.32 - ahogeAng*36 - ahogeVel*5.2;
+    var forceA=-vx*0.26 - ahogeAng*30 - ahogeVel*5.6;
     ahogeVel+=forceA*dt;
     ahogeAng+=ahogeVel*dt;
-    var forceH=-vx*10 - hairX*32 - hairVel*5.8;
+    var forceH=-vx*8.5 - hairX*28 - hairVel*6.0;
     hairVel+=forceH*dt;
     hairX+=hairVel*dt;
 
-    var breath=Math.sin(ts*0.0019);
+    var breath=Math.sin(ts*0.00175);
     var nod=0;
     if(ts<nodUntil){
-      var p=1-(nodUntil-ts)/780;
-      nod=Math.sin(p*Math.PI*2)*0.055*(1-p);
-    }
-    var thinkTilt=thinking?0.065*Math.sin(ts*0.0028)+0.05:0;
-
-    var blinking=false;
-    if(ts>=nextBlink&&ts<blinkEnd){
-      blinking=true;
-    }else if(ts>=blinkEnd&&ts>=nextBlink){
-      blinkEnd=ts+135;
-      nextBlink=ts+2600+Math.random()*3000;
-      blinking=true;
+      var np=1-(nodUntil-ts)/680;
+      nod=Math.sin(np*Math.PI)*0.038;
     }
 
-    var mouthOpen=0;
-    if(ts<talkUntil){
-      mouthOpen=0.45+0.55*Math.abs(Math.sin(ts*0.017)*Math.cos(ts*0.009));
+    // Smooth blink curve (1.0 open -> 0.0 closed -> 1.0 open)
+    var blinkOpen=1;
+    if(ts>=nextBlink){
+      blinkStart=ts;
+      nextBlink=ts+2800+Math.random()*3200;
     }
+    var bEl=ts-blinkStart;
+    if(blinkStart>0&&bEl>=0&&bEl<blinkDur){
+      if(bEl<65)blinkOpen=1-(bEl/65);
+      else if(bEl<95)blinkOpen=0;
+      else blinkOpen=(bEl-95)/(blinkDur-95);
+      blinkOpen=blinkOpen*blinkOpen*(3-2*blinkOpen);
+    }
+
+    // Evaluate organic syllable timeline
+    var tgtMouth=0, tgtSx=1, tgtSy=1, tgtPout=0, speaking=false;
+    var sEl=ts-speechStart;
+    if(speechDur>0&&sEl>=0&&sEl<speechDur){
+      speaking=true;
+      for(var k=0;k<speechSegs.length;k++){
+        var sg=speechSegs[k];
+        if(sEl>=sg.t0&&sEl<=sg.t1){
+          if(!sg.pause){
+            var u=(sEl-sg.t0)/Math.max(1,sg.t1-sg.t0);
+            var env=Math.sin(u*Math.PI);
+            tgtMouth=sg.amp*Math.pow(env,0.75);
+            var vs=VSHAPE[sg.v]||VSHAPE.A;
+            tgtSx=vs.sx; tgtSy=vs.sy; tgtPout=vs.pout;
+          }
+          break;
+        }
+      }
+    }
+    var mEase=1-Math.exp(-dt*18);
+    curMouth+=(tgtMouth-curMouth)*mEase;
+    curMSx+=(tgtSx-curMSx)*mEase;
+    curMSy+=(tgtSy-curMSy)*mEase;
+    curPout+=(tgtPout-curPout)*mEase;
+
+    var tgtTilt=thinking?0.045:(speaking?Math.sin(ts*0.0024)*0.028:0);
+    curTilt+=(tgtTilt-curTilt)*(1-Math.exp(-dt*4.5));
+    var tgtBrow=(speaking?-2.6-curMouth*3.2:(thinking?-3.2:0))+curY*3.5;
+    curBrow+=(tgtBrow-curBrow)*(1-Math.exp(-dt*6.5));
 
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,drawW,drawH);
@@ -2212,77 +2371,68 @@ const LIVE2D_WIDGET_JS = String.raw`(function(){
     ctx.translate(offX - cropX*scale, offY - cropY*scale);
     ctx.scale(scale,scale);
 
-    var bodyY=breath*6.5;
-    var headRot=curX*0.065 + nod + thinkTilt;
-    var hx=curX*14;
-    var hy=curY*10 + breath*8 + nod*120;
-    var fx=curX*18;
-    var fy=curY*12;
-    var gx=curX*14;
-    var gy=curY*9;
+    var bodyY=breath*5.2;
+    var headRot=curX*0.055 + nod*0.6 + curTilt;
+    var hx=curX*12;
+    var hy=curY*8.5 + breath*6.5 + nod*42 + (speaking?curMouth*3.2:0);
+    var fx=curX*15;
+    var fy=curY*10;
+    var gx=curX*12;
+    var gy=curY*8;
 
     ctx.save();
     ctx.translate(876+hx*0.55+hairX*0.5,752+hy*0.65);
-    ctx.rotate(headRot*0.75 + Math.sin(ts*0.0014)*0.012);
+    ctx.rotate(headRot*0.75 + Math.sin(ts*0.0014)*0.01);
     ctx.translate(-876,-752);
     drawPart(PMAP.back_hair,0,0,0,1,1);
     ctx.restore();
 
-    var armSway=Math.sin(ts*0.0019+0.6)*0.018 + (ts<talkUntil?Math.sin(ts*0.009)*0.025:0);
-    drawPart(PMAP.arm_R, curX*3, bodyY, armSway, 1, 1);
-    drawPart(PMAP.arm_L, curX*3, bodyY, -armSway, 1, 1);
-    drawPart(PMAP.body_inner, curX*4, bodyY, curX*0.012, 1, 1+breath*0.005);
-    drawPart(PMAP.neck_shadow, curX*6, bodyY+hy*0.2, 0, 1, 1);
+    var armSway=Math.sin(ts*0.00175+0.6)*0.014 + (speaking?Math.sin(ts*0.0055)*0.012:0);
+    drawPart(PMAP.arm_R, curX*2.5, bodyY, armSway, 1, 1);
+    drawPart(PMAP.arm_L, curX*2.5, bodyY, -armSway, 1, 1);
+    drawPart(PMAP.body_inner, curX*3.5, bodyY, curX*0.01, 1, 1+breath*0.004);
+    drawPart(PMAP.neck_shadow, curX*5, bodyY+hy*0.2, 0, 1, 1);
 
     ctx.save();
     ctx.translate(876+hx,752+hy);
     ctx.rotate(headRot);
     ctx.translate(-876,-752);
 
-    drawPart(PMAP.ear_R, -curX*6, -curY*2);
-    drawPart(PMAP.ear_L, -curX*6, -curY*2);
+    drawPart(PMAP.ear_R, -curX*5, -curY*1.8);
+    drawPart(PMAP.ear_L, -curX*5, -curY*1.8);
     drawPart(PMAP.face_base, 0, 0);
-    drawPart(PMAP.nose, fx*0.65, fy*0.65);
+    drawPart(PMAP.nose, fx*0.6, fy*0.6);
 
-    if(blinking){
+    if(blinkOpen<0.32){
       drawPart(PMAP.eye_R_closed, fx*0.5, fy*0.5);
       drawPart(PMAP.eye_L_closed, fx*0.5, fy*0.5);
     }else{
       ctx.restore();
-      drawClippedEye('R', hx+fx*0.5, hy+fy*0.5, headRot, gx, gy);
-      drawClippedEye('L', hx+fx*0.5, hy+fy*0.5, headRot, gx, gy);
+      drawClippedEye('R', hx+fx*0.5, hy+fy*0.5, headRot, gx, gy, blinkOpen);
+      drawClippedEye('L', hx+fx*0.5, hy+fy*0.5, headRot, gx, gy, blinkOpen);
       ctx.save();
       ctx.translate(876+hx,752+hy);
       ctx.rotate(headRot);
       ctx.translate(-876,-752);
-      drawPart(PMAP.eye_R_lashes_lower, fx*0.5, fy*0.5);
-      drawPart(PMAP.eye_R_lashes_upper, fx*0.5, fy*0.5);
-      drawPart(PMAP.eye_R_crease, fx*0.45, fy*0.45);
-      drawPart(PMAP.eye_L_lashes_lower, fx*0.5, fy*0.5);
-      drawPart(PMAP.eye_L_lashes_upper, fx*0.5, fy*0.5);
-      drawPart(PMAP.eye_L_crease, fx*0.45, fy*0.45);
+      var lashDy=(1-blinkOpen)*12;
+      drawPart(PMAP.eye_R_lashes_lower, fx*0.5, fy*0.5-lashDy*0.25);
+      drawPart(PMAP.eye_R_lashes_upper, fx*0.5, fy*0.5+lashDy);
+      drawPart(PMAP.eye_R_crease, fx*0.45, fy*0.45+lashDy*0.45);
+      drawPart(PMAP.eye_L_lashes_lower, fx*0.5, fy*0.5-lashDy*0.25);
+      drawPart(PMAP.eye_L_lashes_upper, fx*0.5, fy*0.5+lashDy);
+      drawPart(PMAP.eye_L_crease, fx*0.45, fy*0.45+lashDy*0.45);
     }
 
-    if(mouthOpen>0.28){
-      var myScale=0.45+mouthOpen*0.65;
-      drawPart(PMAP.mouth_cavity, fx*0.55, fy*0.55, 0, 1, myScale);
-      drawPart(PMAP.mouth_tongue, fx*0.55, fy*0.55, 0, 1, myScale);
-      drawPart(PMAP.mouth_teeth, fx*0.55, fy*0.55, 0, 1, myScale);
-      drawPart(PMAP.mouth_lip_open, fx*0.55, fy*0.55, 0, 1, myScale);
-    }else{
-      drawPart(PMAP.mouth_closed, fx*0.55, fy*0.55);
-    }
+    drawNaturalMouth(fx*0.52, fy*0.52, curMouth, curMSx, curMSy, curPout);
 
-    var browLift=(ts<talkUntil?-6:(thinking?-4:0))+curY*4;
-    drawPart(PMAP.brow_R, fx*0.55, fy*0.45+browLift);
-    drawPart(PMAP.brow_L, fx*0.55, fy*0.45+browLift);
+    drawPart(PMAP.brow_R, fx*0.55, fy*0.45+curBrow);
+    drawPart(PMAP.brow_L, fx*0.55, fy*0.45+curBrow);
 
-    var hairSway=Math.sin(ts*0.0021)*0.018;
-    drawPart(PMAP.hair_side_R, fx*0.3+hairX*0.7, fy*0.2, hairSway+hairX*0.008);
-    drawPart(PMAP.hair_side_L, fx*0.3+hairX*0.7, fy*0.2, -hairSway+hairX*0.008);
-    drawPart(PMAP.hair_bangs, fx*0.55+hairX*0.55, fy*0.35, hairX*0.004);
-    drawPart(PMAP.ahoge, fx*0.4, fy*0.25, ahogeAng + Math.sin(ts*0.0032)*0.045);
-
+    var hairSway=Math.sin(ts*0.002)*0.015;
+    drawPart(PMAP.hair_side_R, fx*0.3+hairX*0.65, fy*0.2, hairSway+hairX*0.007);
+    drawPart(PMAP.hair_side_L, fx*0.3+hairX*0.65, fy*0.2, -hairSway+hairX*0.007);
+    drawPart(PMAP.hair_bangs, fx*0.38+hairX*0.45, fy*0.22, hairX*0.004);
+    drawPart(PMAP.ahoge, fx*0.32, fy*0.16, ahogeAng + Math.sin(ts*0.0024)*0.035);
     ctx.restore();
     ctx.restore();
   }
@@ -3571,8 +3721,42 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:5px;cursor:poin
   }
   document.getElementById('resetBtn').addEventListener('click',resetAll);
 
-  // Vowels
-  var VOWEL_MAP={A:{m:0.95,sx:1.0,sy:1.15},I:{m:0.42,sx:1.18,sy:0.58},U:{m:0.55,sx:0.72,sy:0.86,pout:true},E:{m:0.72,sx:1.12,sy:0.85},O:{m:0.82,sx:0.82,sy:1.08}};
+  // Vowels & Organic Syllable Lip-Sync
+  var VOWEL_MAP={
+    A:{m:0.78,sx:1.02,sy:1.04,pout:0},
+    I:{m:0.36,sx:1.08,sy:0.62,pout:0},
+    U:{m:0.48,sx:0.94,sy:0.86,pout:1},
+    E:{m:0.58,sx:1.04,sy:0.84,pout:0},
+    O:{m:0.66,sx:0.96,sy:0.98,pout:0.75}
+  };
+  var VSEQ=['A','I','U','E','O'];
+  var speechSegs=[], speechStart=0, speechDur=0;
+  function pickVowel(ch,idx){
+    if(/[aあかさたなはまやらわがざだばぱぁ]/i.test(ch))return 'A';
+    if(/[iいきしちにひみりぎじぢびぴぃ]/i.test(ch))return 'I';
+    if(/[uうくすつぬふむゆるぐずづぶぷぅ]/i.test(ch))return 'U';
+    if(/[eえけせてねへめれげぜでべぺぇ]/i.test(ch))return 'E';
+    if(/[oおこそとのほもよろをごぞどぼぽぉ]/i.test(ch))return 'O';
+    return VSEQ[(ch.charCodeAt(0)*31+idx*17)%5];
+  }
+  function startSpeech(text,maxMs){
+    var s=String(text||'').slice(0,110);
+    var segs=[], t=0, cap=maxMs||7800;
+    for(var i=0;i<s.length&&t<cap;i++){
+      var ch=s[i];
+      if(/[\s]/.test(ch)){segs.push({t0:t,t1:t+95,amp:0,v:'A',pause:true});t+=95;continue;}
+      if(/[，,、；;：:]/.test(ch)){segs.push({t0:t,t1:t+210,amp:0,v:'A',pause:true});t+=210;continue;}
+      if(/[。！？.!?]/.test(ch)){segs.push({t0:t,t1:t+330,amp:0,v:'A',pause:true});t+=330;continue;}
+      var dur=105+((ch.charCodeAt(0)+i*13)%38);
+      var v=pickVowel(ch,i);
+      var amp=0.34+((ch.charCodeAt(0)*7+i*19)%34)/100;
+      segs.push({t0:t,t1:t+dur,amp:amp,v:v,pause:false});
+      t+=dur+16;
+    }
+    if(!segs.length){segs.push({t0:0,t1:900,amp:0.45,v:'A',pause:false});t=900;}
+    speechSegs=segs; speechStart=performance.now(); speechDur=t;
+  }
+
   document.querySelectorAll('.v-btn').forEach(function(btn){
     btn.addEventListener('click',function(){
       var v=btn.getAttribute('data-vowel');
@@ -3585,16 +3769,16 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:5px;cursor:poin
   });
 
   // Presets
-  var nodUntil=0, talkUntil=0, thinking=false, aiueoUntil=0;
+  var nodUntil=0, thinking=false, aiueoUntil=0;
   document.querySelectorAll('.preset-btn').forEach(function(btn){
     btn.addEventListener('click',function(){
       document.querySelectorAll('.preset-btn').forEach(function(b){b.classList.toggle('on',b===btn);});
       var p=btn.getAttribute('data-preset');
       if(p==='idle'){resetAll();}
-      else if(p==='smile'){resetAll();st.brow=0.45;st.mouth=0.45;st.angZ=4;syncSliders();}
-      else if(p==='wink'){resetAll();st.autoBlink=false;st.eyeR=0;st.eyeL=1;st.brow=0.35;st.mouth=0.38;st.angZ=-6;syncSliders();}
-      else if(p==='think'){resetAll();st.autoGaze=false;st.angX=12;st.angY=-10;st.angZ=7;st.eyeX=0.55;st.eyeY=-0.4;st.brow=-0.35;syncSliders();}
-      else if(p==='nod'){nodUntil=performance.now()+820;}
+      else if(p==='smile'){resetAll();st.brow=0.35;st.mouth=0.34;st.angZ=3.5;syncSliders();}
+      else if(p==='wink'){resetAll();st.autoBlink=false;st.eyeR=0;st.eyeL=1;st.brow=0.3;st.mouth=0.30;st.angZ=-5;syncSliders();}
+      else if(p==='think'){resetAll();st.autoGaze=false;st.angX=10;st.angY=-8;st.angZ=6;st.eyeX=0.45;st.eyeY=-0.35;st.brow=-0.3;syncSliders();}
+      else if(p==='nod'){nodUntil=performance.now()+680;}
       else if(p==='aiueo'){aiueoUntil=performance.now()+3600;}
     });
   });
@@ -3608,8 +3792,8 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:5px;cursor:poin
     bubbleTimer=setTimeout(function(){stageBubble.classList.remove('show');},ms||3200);
   }
   stageWrap.addEventListener('click',function(){
-    nodUntil=performance.now()+760;
-    talkUntil=performance.now()+2000;
+    nodUntil=performance.now()+660;
+    startSpeech(I18N[lang].nod_msg,2400);
     showBubble(I18N[lang].nod_msg,2800);
   });
 
@@ -3661,9 +3845,8 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:5px;cursor:poin
         history.push({role:'user',content:msg},{role:'assistant',content:reply});
         if(history.length>12)history=history.slice(-12);
       }
-      var now=performance.now();
-      talkUntil=now+Math.min(7800,Math.max(2400,reply.length*72));
-      nodUntil=now+800;
+      startSpeech(reply);
+      nodUntil=performance.now()+680;
       showBubble(reply.slice(0,110)+(reply.length>110?'…':''),Math.min(6000,Math.max(3000,reply.length*60)));
     }catch(err){
       waitEl.classList.remove('thinking');
@@ -3693,6 +3876,8 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:5px;cursor:poin
   var ctx=canvas.getContext('2d');
   var eyeBuf=document.createElement('canvas'); eyeBuf.width=240; eyeBuf.height=160;
   var ectx=eyeBuf.getContext('2d');
+  var mouthBuf=document.createElement('canvas'); mouthBuf.width=220; mouthBuf.height=140;
+  var mctx=mouthBuf.getContext('2d');
   var fpsLabel=document.getElementById('fpsLabel');
 
   var dpr=Math.min(window.devicePixelRatio||1,2), drawW=640, drawH=640;
@@ -3709,14 +3894,16 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:5px;cursor:poin
 
   var targetX=0, targetY=0, curX=0, curY=0, prevX=0, prevY=0;
   var ahogeAng=0, ahogeVel=0, hairX=0, hairVel=0;
-  var nextBlink=performance.now()+2200, blinkEnd=0, lastMove=performance.now();
+  var curMouth=0, curMSx=1, curMSy=1, curPout=0, curBrow=0, curTilt=0;
+  var nextBlink=performance.now()+2200, blinkStart=0, blinkDur=175;
+  var lastMove=performance.now(), saccadeX=0, saccadeY=0, nextSaccade=performance.now()+1800;
 
   window.addEventListener('pointermove',function(e){
     if(!st.autoGaze)return;
     var r=stageWrap.getBoundingClientRect();
     var cx=r.left+r.width*0.5, cy=r.top+r.height*0.38;
-    targetX=Math.max(-1,Math.min(1,(e.clientX-cx)/Math.max(r.width*0.48,260)));
-    targetY=Math.max(-1,Math.min(1,(e.clientY-cy)/Math.max(r.height*0.48,240)));
+    targetX=Math.max(-0.85,Math.min(0.85,(e.clientX-cx)/Math.max(r.width*0.5,260)));
+    targetY=Math.max(-0.75,Math.min(0.75,(e.clientY-cy)/Math.max(r.height*0.5,240)));
     lastMove=performance.now();
   },{passive:true});
 
@@ -3736,7 +3923,7 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:5px;cursor:poin
     ctx.drawImage(atlas,ax,ay,aw,ah,bx-px,by-py,bw,bh);
     ctx.restore();
   }
-  function drawClippedEye(side,hx,hy,headRot,gx,gy){
+  function drawClippedEye(side,hx,hy,headRot,gx,gy,openRatio){
     var sc=PMAP['eye_'+side+'_sclera'], ir=PMAP['eye_'+side+'_iris'];
     var h1=PMAP['eye_'+side+'_highlight_main'], h2=PMAP['eye_'+side+'_highlight_sub'];
     if(!sc||!ir)return;
@@ -3751,15 +3938,95 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:5px;cursor:poin
     if(h2)ectx.drawImage(atlas,h2[3],h2[4],h2[5],h2[6],h2[7]-ox+gx*0.85,h2[8]-oy+gy*0.85,h2[9],h2[10]);
     if(h1)ectx.drawImage(atlas,h1[3],h1[4],h1[5],h1[6],h1[7]-ox+gx*0.7,h1[8]-oy+gy*0.7,h1[9],h1[10]);
     ectx.globalCompositeOperation='source-over';
+
+    var sy=openRatio<0.98?(0.26+0.74*openRatio):1;
+    var cy=sc[12];
     ctx.save();
     ctx.translate(876+hx,752+hy);
     ctx.rotate(headRot);
+    if(sy!==1){
+      ctx.translate(0,cy-752);
+      ctx.scale(1,sy);
+      ctx.translate(0,-(cy-752));
+    }
     ctx.drawImage(eyeBuf,0,0,bw,bh,ox-876,oy-752,bw,bh);
+    ctx.restore();
+  }
+  function drawNaturalMouth(dx,dy,openV,formSx,formSy,poutAmt){
+    var mc=PMAP.mouth_closed, cav=PMAP.mouth_cavity, tng=PMAP.mouth_tongue;
+    var tth=PMAP.mouth_teeth, lip=PMAP.mouth_lip_open, pout=PMAP.mouth_pout;
+    if(!mc||!cav)return;
+    if(openV<=0.045){
+      drawPart(mc,dx,dy);
+      return;
+    }
+    if(openV<0.20){
+      var fadeOut=1-(openV-0.045)/0.155;
+      drawPart(mc,dx,dy+(1-fadeOut)*2,0,1,1,fadeOut*0.9);
+    }
+    var openAlpha=openV<0.18?Math.min(1,(openV-0.045)/0.135):1;
+    var pBlend=Math.max(0,Math.min(1,poutAmt||0));
+    if(pBlend>0.45&&pout){
+      var psx=0.70*formSx;
+      var psy=(0.40+openV*0.44)*formSy;
+      ctx.save();
+      ctx.globalAlpha=openAlpha;
+      ctx.translate(875.5+dx,677+dy);
+      ctx.scale(psx,psy);
+      ctx.drawImage(atlas,pout[3],pout[4],pout[5],pout[6],pout[7]-875.5,pout[8]-664,pout[9],pout[10]);
+      ctx.restore();
+      return;
+    }
+    var sx=(0.56+openV*0.17)*formSx;
+    var sy=(0.18+openV*0.56)*formSy;
+    var bx=790, by=650, bw=172, bh=104;
+    if(mouthBuf.width<bw)mouthBuf.width=bw;
+    if(mouthBuf.height<bh)mouthBuf.height=bh;
+    mctx.clearRect(0,0,bw,bh);
+    var ax0=875.5-bx, ay0=678-by;
+
+    mctx.save();
+    mctx.globalCompositeOperation='source-over';
+    mctx.translate(ax0,ay0);
+    mctx.scale(sx,sy);
+    mctx.drawImage(atlas,cav[3],cav[4],cav[5],cav[6],cav[7]-875.5,cav[8]-661,cav[9],cav[10]);
+    mctx.restore();
+
+    mctx.save();
+    mctx.globalCompositeOperation='source-atop';
+    if(tng){
+      mctx.save();
+      mctx.translate(ax0,ay0+5.5*sy);
+      mctx.scale(sx*0.94,sy*0.88);
+      mctx.drawImage(atlas,tng[3],tng[4],tng[5],tng[6],tng[7]-875.5,tng[8]-661,tng[9],tng[10]);
+      mctx.restore();
+    }
+    if(tth&&openV>0.22){
+      var ta=Math.min(0.85,(openV-0.22)/0.34);
+      mctx.save();
+      mctx.globalAlpha=ta;
+      mctx.translate(ax0,ay0);
+      mctx.scale(sx*0.92,Math.min(0.66,sy*0.95));
+      mctx.drawImage(atlas,tth[3],tth[4],tth[5],tth[6],tth[7]-875.5,tth[8]-661,tth[9],tth[10]);
+      mctx.restore();
+    }
+    mctx.restore();
+
+    if(lip){
+      mctx.save();
+      mctx.globalCompositeOperation='source-over';
+      mctx.translate(ax0,ay0);
+      mctx.scale(sx,sy);
+      mctx.drawImage(atlas,lip[3],lip[4],lip[5],lip[6],lip[7]-875.5,lip[8]-661,lip[9],lip[10]);
+      mctx.restore();
+    }
+    ctx.save();
+    ctx.globalAlpha=openAlpha;
+    ctx.drawImage(mouthBuf,0,0,bw,bh,bx+dx,by+dy,bw,bh);
     ctx.restore();
   }
 
   var lastTs=performance.now(), frames=0, fpsTs=lastTs;
-  var VSEQ=['A','I','U','E','O'];
   function tick(ts){
     requestAnimationFrame(tick);
     if(!ready)return;
@@ -3773,59 +4040,100 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:5px;cursor:poin
     }
 
     if(st.autoGaze){
-      if(thinking){targetX=0.35*Math.sin(ts*0.0022);targetY=-0.28;}
-      else if(ts-lastMove>4500){targetX=Math.sin(ts*0.00055)*0.42;targetY=Math.cos(ts*0.00042)*0.2-0.04;}
+      if(thinking){targetX=0.22*Math.sin(ts*0.0016)+0.16;targetY=-0.20;}
+      else if(ts-lastMove>3800){
+        if(ts>=nextSaccade){
+          saccadeX=(Math.random()-0.5)*0.50;
+          saccadeY=(Math.random()-0.5)*0.22-0.03;
+          nextSaccade=ts+2000+Math.random()*2400;
+        }
+        targetX=saccadeX; targetY=saccadeY;
+      }
     }else{
       targetX=st.angX/30;
       targetY=st.angY/30;
     }
 
-    var ease=1-Math.exp(-dt*8.0);
+    var ease=1-Math.exp(-dt*6.5);
     prevX=curX; prevY=curY;
     curX+=(targetX-curX)*ease;
     curY+=(targetY-curY)*ease;
     var vx=(curX-prevX)/Math.max(dt,0.008);
 
     var phys=st.physAmp;
-    var forceA=-vx*0.36*phys - ahogeAng*34 - ahogeVel*5.0;
+    var forceA=-vx*0.28*phys - ahogeAng*30 - ahogeVel*5.4;
     ahogeVel+=forceA*dt; ahogeAng+=ahogeVel*dt;
-    var forceH=-vx*11*phys - hairX*30 - hairVel*5.4;
+    var forceH=-vx*9*phys - hairX*28 - hairVel*5.8;
     hairVel+=forceH*dt; hairX+=hairVel*dt;
 
-    var breath=Math.sin(ts*0.0019)*st.breathAmp;
+    var breath=Math.sin(ts*0.00175)*st.breathAmp;
     var nod=0;
     if(ts<nodUntil){
-      var p=1-(nodUntil-ts)/800;
-      nod=Math.sin(p*Math.PI*2)*0.06*(1-p);
+      var np=1-(nodUntil-ts)/680;
+      nod=Math.sin(np*Math.PI)*0.038;
     }
-    var thinkTilt=thinking?0.065*Math.sin(ts*0.0028)+0.05:0;
 
-    var autoBlinkClosed=false;
+    var blinkOpen=1;
     if(st.autoBlink){
-      if(ts>=nextBlink&&ts<blinkEnd)autoBlinkClosed=true;
-      else if(ts>=blinkEnd&&ts>=nextBlink){
-        blinkEnd=ts+135;
-        nextBlink=ts+2600+Math.random()*3000;
-        autoBlinkClosed=true;
+      if(ts>=nextBlink){
+        blinkStart=ts;
+        nextBlink=ts+2800+Math.random()*3200;
+      }
+      var bEl=ts-blinkStart;
+      if(blinkStart>0&&bEl>=0&&bEl<blinkDur){
+        if(bEl<65)blinkOpen=1-(bEl/65);
+        else if(bEl<95)blinkOpen=0;
+        else blinkOpen=(bEl-95)/(blinkDur-95);
+        blinkOpen=blinkOpen*blinkOpen*(3-2*blinkOpen);
       }
     }
-    var closeR=autoBlinkClosed||(st.eyeR<0.35);
-    var closeL=autoBlinkClosed||(st.eyeL<0.35);
+    var openR=Math.min(st.eyeR,blinkOpen);
+    var openL=Math.min(st.eyeL,blinkOpen);
+    var closeR=openR<0.32;
+    var closeL=openL<0.32;
 
-    // Mouth & vowel state
-    var mouthOpen=st.mouth;
-    var mSx=1, mSy=1, usePout=false;
+    // Mouth & syllable evaluation
+    var tgtMouth=st.mouth, tgtSx=1, tgtSy=1, tgtPout=0, speaking=false;
+    var sEl=ts-speechStart;
     if(ts<aiueoUntil){
-      var idxV=Math.floor(((3600-(aiueoUntil-ts))/720))%5;
+      speaking=true;
+      var pV=(3600-(aiueoUntil-ts))/720;
+      var idxV=Math.floor(pV)%5;
+      var sub=pV-Math.floor(pV);
+      var envV=Math.sin(sub*Math.PI);
       var vSpec=VOWEL_MAP[VSEQ[idxV]];
-      mouthOpen=vSpec.m; mSx=vSpec.sx; mSy=vSpec.sy; usePout=!!vSpec.pout;
-    }else if(ts<talkUntil){
-      mouthOpen=0.42+0.58*Math.abs(Math.sin(ts*0.017)*Math.cos(ts*0.009));
-      mSx=0.88+0.24*Math.abs(Math.cos(ts*0.012));
+      tgtMouth=vSpec.m*Math.pow(envV,0.65); tgtSx=vSpec.sx; tgtSy=vSpec.sy; tgtPout=vSpec.pout;
+    }else if(speechDur>0&&sEl>=0&&sEl<speechDur){
+      speaking=true;
+      tgtMouth=0;
+      for(var k=0;k<speechSegs.length;k++){
+        var sg=speechSegs[k];
+        if(sEl>=sg.t0&&sEl<=sg.t1){
+          if(!sg.pause){
+            var u=(sEl-sg.t0)/Math.max(1,sg.t1-sg.t0);
+            var env=Math.sin(u*Math.PI);
+            tgtMouth=sg.amp*Math.pow(env,0.75);
+            var vs=VOWEL_MAP[sg.v]||VOWEL_MAP.A;
+            tgtSx=vs.sx; tgtSy=vs.sy; tgtPout=vs.pout;
+          }
+          break;
+        }
+      }
     }else if(st.vowel&&ts<st.vowelUntil&&VOWEL_MAP[st.vowel]){
-      var vs=VOWEL_MAP[st.vowel];
-      mSx=vs.sx; mSy=vs.sy; usePout=!!vs.pout;
+      var vs2=VOWEL_MAP[st.vowel];
+      tgtSx=vs2.sx; tgtSy=vs2.sy; tgtPout=vs2.pout;
     }
+
+    var mEase=1-Math.exp(-dt*18);
+    curMouth+=(tgtMouth-curMouth)*mEase;
+    curMSx+=(tgtSx-curMSx)*mEase;
+    curMSy+=(tgtSy-curMSy)*mEase;
+    curPout+=(tgtPout-curPout)*mEase;
+
+    var tgtTilt=thinking?0.045:(speaking?Math.sin(ts*0.0024)*0.028:0);
+    curTilt+=(tgtTilt-curTilt)*(1-Math.exp(-dt*4.5));
+    var tgtBrow=-st.brow*14 + (speaking?-2.4-curMouth*3.0:(thinking?-3.0:0)) + curY*3.5;
+    curBrow+=(tgtBrow-curBrow)*(1-Math.exp(-dt*7.0));
 
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,drawW,drawH);
@@ -3839,30 +4147,30 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:5px;cursor:poin
     ctx.translate(offX - cropX*baseScale, offY - cropY*baseScale);
     ctx.scale(baseScale,baseScale);
 
-    var bodyY=breath*6.5;
-    var headRot=curX*0.07 + (st.angZ*Math.PI/180) + nod + thinkTilt;
-    var hx=curX*18;
-    var hy=curY*14 + breath*8 + nod*120;
-    var fx=curX*22;
-    var fy=curY*15;
-    var gx=(st.autoGaze?curX:st.eyeX)*15;
-    var gy=(st.autoGaze?curY:st.eyeY)*10;
+    var bodyY=breath*5.2;
+    var headRot=curX*0.06 + (st.angZ*Math.PI/180) + nod*0.6 + curTilt;
+    var hx=curX*15;
+    var hy=curY*11 + breath*6.5 + nod*42 + (speaking?curMouth*3.2:0);
+    var fx=curX*18;
+    var fy=curY*12;
+    var gx=(st.autoGaze?curX:st.eyeX)*13;
+    var gy=(st.autoGaze?curY:st.eyeY)*8.5;
 
     if(st.layBack){
       ctx.save();
       ctx.translate(876+hx*0.55+hairX*0.55,752+hy*0.65);
-      ctx.rotate(headRot*0.75 + Math.sin(ts*0.0014)*0.012*phys);
+      ctx.rotate(headRot*0.75 + Math.sin(ts*0.0014)*0.01*phys);
       ctx.translate(-876,-752);
       drawPart(PMAP.back_hair,0,0,0,1,1);
       ctx.restore();
     }
 
     if(st.layBody){
-      var armSway=Math.sin(ts*0.0019+0.6)*0.018*st.breathAmp + (ts<talkUntil?Math.sin(ts*0.009)*0.025:0);
-      drawPart(PMAP.arm_R, curX*3, bodyY, armSway, 1, 1);
-      drawPart(PMAP.arm_L, curX*3, bodyY, -armSway, 1, 1);
-      drawPart(PMAP.body_inner, curX*4, bodyY, curX*0.012, 1, 1+breath*0.005);
-      drawPart(PMAP.neck_shadow, curX*6, bodyY+hy*0.2, 0, 1, 1);
+      var armSway=Math.sin(ts*0.00175+0.6)*0.014*st.breathAmp + (speaking?Math.sin(ts*0.0055)*0.012:0);
+      drawPart(PMAP.arm_R, curX*2.5, bodyY, armSway, 1, 1);
+      drawPart(PMAP.arm_L, curX*2.5, bodyY, -armSway, 1, 1);
+      drawPart(PMAP.body_inner, curX*3.5, bodyY, curX*0.01, 1, 1+breath*0.004);
+      drawPart(PMAP.neck_shadow, curX*5, bodyY+hy*0.2, 0, 1, 1);
     }
 
     ctx.save();
@@ -3871,57 +4179,48 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:5px;cursor:poin
     ctx.translate(-876,-752);
 
     if(st.layFace){
-      drawPart(PMAP.ear_R, -curX*6, -curY*2);
-      drawPart(PMAP.ear_L, -curX*6, -curY*2);
+      drawPart(PMAP.ear_R, -curX*5, -curY*1.8);
+      drawPart(PMAP.ear_L, -curX*5, -curY*1.8);
       drawPart(PMAP.face_base, 0, 0);
-      drawPart(PMAP.nose, fx*0.65, fy*0.65);
+      drawPart(PMAP.nose, fx*0.6, fy*0.6);
 
       if(closeR){drawPart(PMAP.eye_R_closed, fx*0.5, fy*0.5);}
       if(closeL){drawPart(PMAP.eye_L_closed, fx*0.5, fy*0.5);}
 
       if(!closeR||!closeL){
         ctx.restore();
-        if(!closeR)drawClippedEye('R', hx+fx*0.5, hy+fy*0.5, headRot, gx, gy);
-        if(!closeL)drawClippedEye('L', hx+fx*0.5, hy+fy*0.5, headRot, gx, gy);
+        if(!closeR)drawClippedEye('R', hx+fx*0.5, hy+fy*0.5, headRot, gx, gy, openR);
+        if(!closeL)drawClippedEye('L', hx+fx*0.5, hy+fy*0.5, headRot, gx, gy, openL);
         ctx.save();
         ctx.translate(876+hx,752+hy);
         ctx.rotate(headRot);
         ctx.translate(-876,-752);
         if(!closeR){
-          drawPart(PMAP.eye_R_lashes_lower, fx*0.5, fy*0.5);
-          drawPart(PMAP.eye_R_lashes_upper, fx*0.5, fy*0.5);
-          drawPart(PMAP.eye_R_crease, fx*0.45, fy*0.45);
+          var ldyR=(1-openR)*12;
+          drawPart(PMAP.eye_R_lashes_lower, fx*0.5, fy*0.5-ldyR*0.25);
+          drawPart(PMAP.eye_R_lashes_upper, fx*0.5, fy*0.5+ldyR);
+          drawPart(PMAP.eye_R_crease, fx*0.45, fy*0.45+ldyR*0.45);
         }
         if(!closeL){
-          drawPart(PMAP.eye_L_lashes_lower, fx*0.5, fy*0.5);
-          drawPart(PMAP.eye_L_lashes_upper, fx*0.5, fy*0.5);
-          drawPart(PMAP.eye_L_crease, fx*0.45, fy*0.45);
+          var ldyL=(1-openL)*12;
+          drawPart(PMAP.eye_L_lashes_lower, fx*0.5, fy*0.5-ldyL*0.25);
+          drawPart(PMAP.eye_L_lashes_upper, fx*0.5, fy*0.5+ldyL);
+          drawPart(PMAP.eye_L_crease, fx*0.45, fy*0.45+ldyL*0.45);
         }
       }
 
-      if(usePout&&PMAP.mouth_pout){
-        drawPart(PMAP.mouth_pout, fx*0.55, fy*0.55, 0, mSx, mSy);
-      }else if(mouthOpen>0.22){
-        var myScale=(0.42+mouthOpen*0.68)*mSy;
-        drawPart(PMAP.mouth_cavity, fx*0.55, fy*0.55, 0, mSx, myScale);
-        drawPart(PMAP.mouth_tongue, fx*0.55, fy*0.55, 0, mSx, myScale);
-        drawPart(PMAP.mouth_teeth, fx*0.55, fy*0.55, 0, mSx, myScale);
-        drawPart(PMAP.mouth_lip_open, fx*0.55, fy*0.55, 0, mSx, myScale);
-      }else{
-        drawPart(PMAP.mouth_closed, fx*0.55, fy*0.55);
-      }
+      drawNaturalMouth(fx*0.52, fy*0.52, curMouth, curMSx, curMSy, curPout);
 
-      var browLift=-st.brow*16 + (ts<talkUntil?-6:(thinking?-4:0)) + curY*4;
-      drawPart(PMAP.brow_R, fx*0.55, fy*0.45+browLift);
-      drawPart(PMAP.brow_L, fx*0.55, fy*0.45+browLift);
+      drawPart(PMAP.brow_R, fx*0.55, fy*0.45+curBrow);
+      drawPart(PMAP.brow_L, fx*0.55, fy*0.45+curBrow);
     }
 
     if(st.layFront){
-      var hairSway=Math.sin(ts*0.0021)*0.018*phys;
-      drawPart(PMAP.hair_side_R, fx*0.3+hairX*0.7, fy*0.2, hairSway+hairX*0.008);
-      drawPart(PMAP.hair_side_L, fx*0.3+hairX*0.7, fy*0.2, -hairSway+hairX*0.008);
-      drawPart(PMAP.hair_bangs, fx*0.4+hairX*0.5, fy*0.25, hairX*0.004);
-      drawPart(PMAP.ahoge, fx*0.35, fy*0.18, ahogeAng + Math.sin(ts*0.0026)*0.04*phys);
+      var hairSway=Math.sin(ts*0.002)*0.015*phys;
+      drawPart(PMAP.hair_side_R, fx*0.3+hairX*0.65, fy*0.2, hairSway+hairX*0.007);
+      drawPart(PMAP.hair_side_L, fx*0.3+hairX*0.65, fy*0.2, -hairSway+hairX*0.007);
+      drawPart(PMAP.hair_bangs, fx*0.38+hairX*0.45, fy*0.22, hairX*0.004);
+      drawPart(PMAP.ahoge, fx*0.32, fy*0.16, ahogeAng + Math.sin(ts*0.0024)*0.035*phys);
     }
     ctx.restore();
     ctx.restore();
