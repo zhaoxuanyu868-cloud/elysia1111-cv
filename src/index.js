@@ -4,7 +4,7 @@
 
 const SESSION_COOKIE = "elysia_admin_session";
 const SESSION_TTL = 60 * 60 * 24 * 7;
-const VERSION = "2026.12.13c";
+const VERSION = "2026.12.18a";
 const LIMIT_POSTS = 200;
 const LIMIT_PROJECTS = 200;
 const LIMIT_GUESTBOOK = 100;
@@ -624,8 +624,8 @@ img,svg{max-width:100%;display:block;}
   letter-spacing:-0.03em;font-weight:700;word-break:auto-phrase;
 }
 .hero-lead{
-  margin:0 0 34px;max-width:620px;color:var(--muted);
-  font-size:1.02rem;line-height:1.8;
+  margin:0 0 34px;max-width:680px;color:var(--muted);
+  font-size:1.02rem;line-height:1.8;text-wrap:balance;
 }
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;}
 
@@ -639,6 +639,11 @@ img,svg{max-width:100%;display:block;}
 .f-tab:hover{border-color:var(--line-hi);color:var(--text);}
 .f-tab.active{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700;}
 .works-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;}
+@media(min-width:821px){
+  .works-grid>.w-card:last-child:nth-child(odd){grid-column:1 / -1;display:grid;grid-template-columns:1.15fr 0.85fr;}
+  .works-grid>.w-card:last-child:nth-child(odd) .w-media{border-bottom:none;border-right:1px solid var(--line);height:100%;}
+  .works-grid>.w-card:last-child:nth-child(odd) .w-body{padding:28px 30px;justify-content:center;}
+}
 .w-card{
   border:1px solid var(--line);background:var(--surface);cursor:pointer;
   display:flex;flex-direction:column;transition:border-color .2s,transform .2s;
@@ -664,7 +669,7 @@ img,svg{max-width:100%;display:block;}
 }
 .plate-title{font-size:.94rem;color:var(--muted);font-weight:500;}
 .w-badge{
-  position:absolute;top:12px;right:12px;z-index:2;
+  position:absolute;bottom:16px;right:18px;z-index:2;
   padding:3px 9px;background:var(--bg);border:1px solid var(--line-hi);
   color:var(--accent);font-family:var(--mono);font-size:.67rem;letter-spacing:.08em;text-transform:uppercase;
 }
