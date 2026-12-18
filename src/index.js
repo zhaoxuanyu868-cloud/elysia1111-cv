@@ -4,7 +4,7 @@
 
 const SESSION_COOKIE = "elysia_admin_session";
 const SESSION_TTL = 60 * 60 * 24 * 7;
-const VERSION = "2026.12.18e";
+const VERSION = "2026.12.18f";
 const LIMIT_POSTS = 200;
 const LIMIT_PROJECTS = 200;
 const LIMIT_GUESTBOOK = 100;
@@ -462,7 +462,7 @@ async function getSettings(env) {
     live2d_model_url: map.live2d_model_url || "",
     assistant_api_url: map.assistant_api_url || "",
     llm_base_url: map.llm_base_url || "https://discovery-api.intern-ai.org.cn/v1",
-    llm_model: map.llm_model || "Sage-A1.5-Taiyi",
+    llm_model: map.llm_model || "Sage-S2.1-Flash",
     llm_key_set: Boolean((env.LLM_API_KEY && String(env.LLM_API_KEY).trim()) || (map.llm_api_key && String(map.llm_api_key).trim())),
   };
 }
@@ -2372,106 +2372,129 @@ function renderAdmin(settings) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" href="/favicon.ico" type="image/svg+xml" />
-<title>ADMIN // ${escapeHtml(settings.site_name)}</title>
+<title>管理画面 // ${escapeHtml(settings.site_name)}</title>
 <script>${THEME_INIT}</script>
 <style>${STYLE}</style>
 </head>
 <body>
 <header class="site-header">
   <div class="nav">
-    <a class="brand" href="/">${escapeHtml(settings.site_name)} · ADMIN</a>
+    <a class="brand" href="/">${escapeHtml(settings.site_name)} · <span data-ai="brand_sub">管理画面</span></a>
     <div class="nav-controls">
-      <a class="ctrl-btn" href="/">← SITE</a>
-      <div class="seg"><button type="button" class="seg-btn on" id="langJa">JP</button><button type="button" class="seg-btn" id="langZh">中文</button></div>
+      <a class="ctrl-btn" href="/" data-ai="back_site">← サイトへ戻る</a>
+      <div class="seg" role="group" aria-label="Language Switch">
+        <button type="button" class="seg-btn on" id="langJa">JP</button>
+        <button type="button" class="seg-btn" id="langZh">中文</button>
+      </div>
       <button type="button" class="ctrl-btn" id="themeToggle">◐ Dark</button>
-      <button type="button" class="ctrl-btn hidden" id="logoutBtn" onclick="logout()">LOGOUT</button>
+      <button type="button" class="ctrl-btn hidden" id="logoutBtn" onclick="logout()" data-ai="logout">ログアウト</button>
     </div>
   </div>
 </header>
 <main class="wrap">
   <div id="loginBox" style="max-width:440px;margin:70px auto;border:1px solid var(--line-hi);background:var(--surface);padding:28px;">
-    <div class="sec-kicker">AUTHENTICATION</div>
-    <h1 style="margin:0 0 14px;font-size:1.45rem;">ADMIN LOGIN</h1>
-    <label class="fl">Password</label>
-    <input class="input-min" id="pwdInput" type="password" placeholder="Enter ADMIN_PASSWORD" onkeydown="if(event.key==='Enter')login()" />
-    <div style="margin-top:14px;"><button type="button" class="btn-min primary" onclick="login()">LOGIN →</button></div>
+    <div class="sec-kicker" data-ai="auth_kicker">認証 // AUTHENTICATION</div>
+    <h1 style="margin:0 0 14px;font-size:1.45rem;" data-ai="login_title">管理者ログイン</h1>
+    <label class="fl" data-ai="login_pwd_lbl">パスワード</label>
+    <input class="input-min" id="pwdInput" type="password" data-ai-ph="login_pwd_ph" placeholder="管理パスワードを入力" onkeydown="if(event.key==='Enter')login()" />
+    <div style="margin-top:14px;"><button type="button" class="btn-min primary" onclick="login()" data-ai="login_btn">ログイン →</button></div>
     <p id="loginMsg" class="mono" style="color:var(--danger);font-size:.8rem;margin:10px 0 0;"></p>
   </div>
 
   <div id="appBox" class="hidden">
     <div class="adm-tabs">
-      <button type="button" class="btn-min primary sm" data-adm-tab="projects" onclick="showTab('projects')">WORKS / 作品槽位</button>
-      <button type="button" class="btn-min sm" data-adm-tab="posts" onclick="showTab('posts')">POSTS / 記事</button>
-      <button type="button" class="btn-min sm" data-adm-tab="guestbook" onclick="showTab('guestbook')">GUESTBOOK / 留言</button>
-      <button type="button" class="btn-min sm" data-adm-tab="profile" onclick="showTab('profile')">TIMELINE &amp; SKILLS</button>
-      <button type="button" class="btn-min sm" data-adm-tab="settings" onclick="showTab('settings')">SETTINGS &amp; LIVE2D</button>
+      <button type="button" class="btn-min primary sm" data-adm-tab="projects" onclick="showTab('projects')" data-ai="tab_projects">作品管理</button>
+      <button type="button" class="btn-min sm" data-adm-tab="posts" onclick="showTab('posts')" data-ai="tab_posts">記事管理</button>
+      <button type="button" class="btn-min sm" data-adm-tab="guestbook" onclick="showTab('guestbook')" data-ai="tab_guestbook">ゲストブック</button>
+      <button type="button" class="btn-min sm" data-adm-tab="profile" onclick="showTab('profile')" data-ai="tab_profile">経歴・スキル</button>
+      <button type="button" class="btn-min sm" data-adm-tab="settings" onclick="showTab('settings')" data-ai="tab_settings">サイト・Live2D設定</button>
     </div>
 
     <section id="tab-projects">
       <div class="adm-panel">
-        <h3 id="projFormTitle" class="mono" style="margin-top:0;">NEW WORK</h3>
+        <h3 id="projFormTitle" class="mono" style="margin-top:0;" data-ai="proj_new">新規作品を追加</h3>
         <input type="hidden" id="projId" />
         <div class="adm-row">
-          <div><label class="fl">Title (JA)</label><input class="input-min" id="projTitle" /></div>
-          <div><label class="fl">Title (ZH)</label><input class="input-min" id="projTitleZh" /></div>
+          <div><label class="fl" data-ai="proj_title_ja">作品タイトル（日本語）</label><input class="input-min" id="projTitle" /></div>
+          <div><label class="fl" data-ai="proj_title_zh">作品タイトル（中国語）</label><input class="input-min" id="projTitleZh" /></div>
         </div>
         <div class="adm-row">
-          <div><label class="fl">Category</label><select class="input-min" id="projCat"><option value="video">VIDEO</option><option value="3d">3D・WEBGL</option><option value="aigc">AIGC</option><option value="interactive">INTERACTIVE</option></select></div>
-          <div><label class="fl">Status</label><select class="input-min" id="projFeatured"><option value="1">Published (Public)</option><option value="0">Draft (Hidden)</option></select></div>
+          <div>
+            <label class="fl" data-ai="proj_cat">カテゴリ</label>
+            <select class="input-min" id="projCat">
+              <option value="video" data-ai="cat_video">映像（VIDEO）</option>
+              <option value="3d" data-ai="cat_3d">3D・WebGL</option>
+              <option value="aigc" data-ai="cat_aigc">AIGC</option>
+              <option value="interactive" data-ai="cat_interactive">インタラクティブ（INTERACTIVE）</option>
+            </select>
+          </div>
+          <div>
+            <label class="fl" data-ai="proj_status">公開ステータス</label>
+            <select class="input-min" id="projFeatured">
+              <option value="1" data-ai="opt_pub">公開（サイトに表示）</option>
+              <option value="0" data-ai="opt_draft">下書き（非公開）</option>
+            </select>
+          </div>
         </div>
         <div class="adm-row">
-          <div><label class="fl">Tech Stack (comma separated)</label><input class="input-min" id="projTech" /></div>
-          <div><label class="fl">Status Badge (optional, e.g. WIP)</label><input class="input-min" id="projBadge" /></div>
+          <div><label class="fl" data-ai="proj_tech">技術スタック（カンマ区切り）</label><input class="input-min" id="projTech" data-ai-ph="proj_tech_ph" placeholder="Three.js, WebGL2, GLSL, Python" /></div>
+          <div><label class="fl" data-ai="proj_badge">ステータスバッジ（任意・例: WIP）</label><input class="input-min" id="projBadge" /></div>
         </div>
-        <label class="fl">Summary (JA)</label><input class="input-min" id="projDesc" />
-        <label class="fl">Summary (ZH)</label><input class="input-min" id="projDescZh" />
-        <label class="fl">Case Detail (JA)</label><textarea class="input-min" id="projDetailJa" style="min-height:90px;"></textarea>
-        <label class="fl">Case Detail (ZH)</label><textarea class="input-min" id="projDetailZh" style="min-height:90px;"></textarea>
-        <label class="fl">Demo / Video URL (Bilibili BV, .mp4 URL, or Link)</label><input class="input-min" id="projDemo" placeholder="https://... or BV1..." />
+        <label class="fl" data-ai="proj_desc_ja">概要（日本語）</label><input class="input-min" id="projDesc" />
+        <label class="fl" data-ai="proj_desc_zh">概要（中国語）</label><input class="input-min" id="projDescZh" />
+        <label class="fl" data-ai="proj_detail_ja">詳細解説（日本語）</label><textarea class="input-min" id="projDetailJa" style="min-height:90px;"></textarea>
+        <label class="fl" data-ai="proj_detail_zh">詳細解説（中国語）</label><textarea class="input-min" id="projDetailZh" style="min-height:90px;"></textarea>
+        <label class="fl" data-ai="proj_demo">デモ・動画 URL（Bilibili BV番号 / .mp4 直リンク / 外部リンク）</label><input class="input-min" id="projDemo" data-ai-ph="proj_demo_ph" placeholder="https://... または BV1..." />
         <div class="adm-row">
-          <div><label class="fl">Cover Image URL (blank = numbered plate)</label><input class="input-min" id="projCover" /></div>
-          <div><label class="fl">Repo URL</label><input class="input-min" id="projRepo" /></div>
+          <div><label class="fl" data-ai="proj_cover">カバー画像 URL（空欄時はアートプレート自動生成）</label><input class="input-min" id="projCover" placeholder="https://..." /></div>
+          <div><label class="fl" data-ai="proj_repo">リポジトリ URL（GitHub等）</label><input class="input-min" id="projRepo" placeholder="https://github.com/..." /></div>
         </div>
-        <label class="fl">Sort Order</label><input class="input-min" id="projOrder" type="number" value="0" />
+        <label class="fl" data-ai="proj_order">表示順（数値が小さいほど先頭）</label><input class="input-min" id="projOrder" type="number" value="0" />
         <div style="display:flex;gap:8px;margin-top:14px;">
-          <button type="button" class="btn-min primary sm" onclick="saveProject()">SAVE WORK</button>
-          <button type="button" class="btn-min sm" onclick="resetProjForm()">RESET</button>
+          <button type="button" class="btn-min primary sm" onclick="saveProject()" data-ai="btn_save_proj">作品を保存</button>
+          <button type="button" class="btn-min sm" onclick="resetProjForm()" data-ai="btn_reset">リセット</button>
         </div>
       </div>
-      <div class="adm-panel"><h3 class="mono" style="margin-top:0;">ALL WORKS</h3><div id="projList"></div></div>
+      <div class="adm-panel"><h3 class="mono" style="margin-top:0;" data-ai="proj_all">登録済みの作品一覧</h3><div id="projList"></div></div>
     </section>
 
     <section id="tab-posts" class="hidden">
       <div class="adm-panel">
-        <h3 id="postFormTitle" class="mono" style="margin-top:0;">NEW POST</h3>
+        <h3 id="postFormTitle" class="mono" style="margin-top:0;" data-ai="post_new">新規記事を作成</h3>
         <input type="hidden" id="postId" />
         <div class="adm-row">
-          <div><label class="fl">Title</label><input class="input-min" id="postTitle" /></div>
-          <div><label class="fl">Slug (auto if blank)</label><input class="input-min" id="postSlug" /></div>
+          <div><label class="fl" data-ai="post_title">記事タイトル</label><input class="input-min" id="postTitle" /></div>
+          <div><label class="fl" data-ai="post_slug">スラッグ（空欄時は自動生成）</label><input class="input-min" id="postSlug" /></div>
         </div>
         <div class="adm-row">
-          <div><label class="fl">Tags (comma separated)</label><input class="input-min" id="postTags" /></div>
-          <div><label class="fl">Status</label><select class="input-min" id="postPub"><option value="1">Published</option><option value="0">Draft</option></select></div>
+          <div><label class="fl" data-ai="post_tags">タグ（カンマ区切り）</label><input class="input-min" id="postTags" /></div>
+          <div>
+            <label class="fl" data-ai="post_status">公開ステータス</label>
+            <select class="input-min" id="postPub">
+              <option value="1" data-ai="opt_post_pub">公開</option>
+              <option value="0" data-ai="opt_post_draft">下書き</option>
+            </select>
+          </div>
         </div>
-        <label class="fl">Summary</label><input class="input-min" id="postSummary" />
-        <label class="fl">Content (Markdown)</label><textarea class="input-min code-ed" id="postContent" oninput="renderPreview()"></textarea>
+        <label class="fl" data-ai="post_summary">要約</label><input class="input-min" id="postSummary" />
+        <label class="fl" data-ai="post_content">本文（Markdown 対応）</label><textarea class="input-min code-ed" id="postContent" oninput="renderPreview()"></textarea>
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-          <button type="button" class="btn-min primary sm" onclick="savePost()">SAVE POST</button>
-          <button type="button" class="btn-min sm" onclick="resetPostForm()">RESET</button>
-          <button type="button" class="btn-min sm" onclick="togglePreview()">PREVIEW</button>
+          <button type="button" class="btn-min primary sm" onclick="savePost()" data-ai="btn_save_post">記事を保存</button>
+          <button type="button" class="btn-min sm" onclick="resetPostForm()" data-ai="btn_reset">リセット</button>
+          <button type="button" class="btn-min sm" onclick="togglePreview()" data-ai="btn_preview">プレビュー切替</button>
         </div>
         <div id="previewBox" class="hidden" style="margin-top:14px;border:1px solid var(--line);padding:16px;background:var(--surface);">
           <div id="previewContent" class="prose"></div>
         </div>
       </div>
-      <div class="adm-panel"><h3 class="mono" style="margin-top:0;">ALL POSTS</h3><div id="postList"></div></div>
+      <div class="adm-panel"><h3 class="mono" style="margin-top:0;" data-ai="post_all">記事一覧</h3><div id="postList"></div></div>
     </section>
 
     <section id="tab-guestbook" class="hidden">
       <div class="adm-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h3 class="mono" style="margin:0;">GUESTBOOK MODERATION</h3>
-          <button type="button" class="btn-min sm" onclick="loadGuestbook()">REFRESH</button>
+          <h3 class="mono" style="margin:0;" data-ai="gb_title">ゲストブック管理</h3>
+          <button type="button" class="btn-min sm" onclick="loadGuestbook()" data-ai="btn_refresh">更新</button>
         </div>
         <div id="gbAdminList"></div>
       </div>
@@ -2480,42 +2503,55 @@ function renderAdmin(settings) {
     <section id="tab-profile" class="hidden">
       <div class="adm-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3 class="mono" style="margin:0;">TIMELINE &amp; CORE SKILLS</h3>
-          <button type="button" class="btn-min sm" onclick="loadProfile()">RELOAD</button>
+          <h3 class="mono" style="margin:0;" data-ai="prof_title">経歴タイムライン・コアスキル</h3>
+          <button type="button" class="btn-min sm" onclick="loadProfile()" data-ai="btn_reload">再読込</button>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;"><span class="mono" style="font-size:.8rem;">TIMELINE ITEMS</span><button type="button" class="btn-min sm" onclick="addRow('tlWrap',rowTl)">+ ADD</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+          <span class="mono" style="font-size:.8rem;" data-ai="prof_tl">タイムライン項目</span>
+          <button type="button" class="btn-min sm" onclick="addRow('tlWrap',rowTl)" data-ai="btn_add">+ 追加</button>
+        </div>
         <div id="tlWrap" style="margin-top:8px;"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;"><span class="mono" style="font-size:.8rem;">SKILL GROUPS</span><button type="button" class="btn-min sm" onclick="addRow('skillWrap',rowSkill)">+ ADD</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+          <span class="mono" style="font-size:.8rem;" data-ai="prof_skills">スキルグループ</span>
+          <button type="button" class="btn-min sm" onclick="addRow('skillWrap',rowSkill)" data-ai="btn_add">+ 追加</button>
+        </div>
         <div id="skillWrap" style="margin-top:8px;"></div>
-        <div style="margin-top:16px;"><button type="button" class="btn-min primary" onclick="saveProfile()">SAVE TIMELINE &amp; SKILLS</button></div>
+        <div style="margin-top:16px;"><button type="button" class="btn-min primary" onclick="saveProfile()" data-ai="btn_save_prof">経歴・スキルを保存</button></div>
       </div>
     </section>
 
     <section id="tab-settings" class="hidden">
       <div class="adm-panel">
-        <h3 class="mono" style="margin-top:0;">SITE SETTINGS &amp; LIVE2D ASSISTANT HOOK</h3>
+        <h3 class="mono" style="margin-top:0;" data-ai="set_title">サイト基本設定 ＆ Live2D AI アシスタント</h3>
         <div class="adm-row">
-          <div><label class="fl">Site Name</label><input class="input-min" id="setSiteName" /></div>
-          <div><label class="fl">Headline</label><input class="input-min" id="setHeadline" /></div>
+          <div><label class="fl" data-ai="set_sitename">サイト名</label><input class="input-min" id="setSiteName" /></div>
+          <div><label class="fl" data-ai="set_headline">トップ見出し（Headline）</label><input class="input-min" id="setHeadline" /></div>
         </div>
-        <label class="fl">Hero Positioning Bio</label><textarea class="input-min" id="setBio" style="min-height:74px;"></textarea>
+        <label class="fl" data-ai="set_bio">トップ紹介文（Hero Bio）</label><textarea class="input-min" id="setBio" style="min-height:74px;"></textarea>
         <div class="adm-row">
-          <div><label class="fl">Contact Email</label><input class="input-min" id="setEmail" /></div>
-          <div><label class="fl">Portfolio PDF URL (Hero button hidden if blank)</label><input class="input-min" id="setPdfUrl" placeholder="https://..." /></div>
+          <div><label class="fl" data-ai="set_email">連絡先メールアドレス</label><input class="input-min" id="setEmail" /></div>
+          <div><label class="fl" data-ai="set_pdf">ポートフォリオ PDF URL（空欄時はボタン非表示）</label><input class="input-min" id="setPdfUrl" placeholder="https://..." /></div>
         </div>
         <div class="adm-row">
-          <div><label class="fl">GitHub URL</label><input class="input-min" id="setGithub" /></div>
-          <div><label class="fl">Bilibili URL</label><input class="input-min" id="setBili" /></div>
+          <div><label class="fl" data-ai="set_github">GitHub URL</label><input class="input-min" id="setGithub" placeholder="https://github.com/..." /></div>
+          <div><label class="fl" data-ai="set_bili">Bilibili URL</label><input class="input-min" id="setBili" placeholder="https://space.bilibili.com/..." /></div>
         </div>
         <div class="adm-row" style="margin-top:10px;padding-top:14px;border-top:1px solid var(--line);">
-          <div><label class="fl">Live2D Assistant Enabled</label><select class="input-min" id="setL2dEn"><option value="0">Disabled (0 — Hidden on Site)</option><option value="1">Enabled (1)</option></select></div>
-          <div><label class="fl">Live2D Model URL (.model3.json)</label><input class="input-min" id="setL2dModel" placeholder="https://..." /></div>
+          <div>
+            <label class="fl" data-ai="set_l2d_en">Live2D 仮想案内人の表示</label>
+            <select class="input-min" id="setL2dEn">
+              <option value="1" data-ai="opt_l2d_on">表示する（右下に常駐）</option>
+              <option value="off" data-ai="opt_l2d_off">非表示にする（off）</option>
+            </select>
+          </div>
+          <div><label class="fl" data-ai="set_l2d_model">外部 Live2D モデル URL（任意）</label><input class="input-min" id="setL2dModel" placeholder="https://..." /></div>
         </div>
-        <label class="fl">Assistant API URL (Optional Legacy)</label><input class="input-min" id="setL2dApi" placeholder="https://..." />
-        <label class="fl">Live2D LLM Base URL</label><input class="input-min" id="setLlmBase" placeholder="https://discovery-api.intern-ai.org.cn/v1" />
-        <label class="fl">Live2D LLM Model</label><input class="input-min" id="setLlmModel" placeholder="Sage-A1.5-Taiyi" />
-        <label class="fl">Live2D LLM API Key (Write-Only · 仅存于私有 D1 或 Worker Secret，<span id="llmKeyStatus">检测中…</span>)</label><input class="input-min" type="password" id="setLlmKey" placeholder="sk-... (留空则保持已存密钥不变)" autocomplete="new-password" />
-        <div style="margin-top:16px;"><button type="button" class="btn-min primary" onclick="saveSettings()">SAVE SETTINGS</button></div>
+        <label class="fl" data-ai="set_l2d_api">旧アシスタント API URL（任意・互換用）</label><input class="input-min" id="setL2dApi" placeholder="https://..." />
+        <label class="fl" data-ai="set_llm_base">Live2D AI ベース URL（OpenAI 互換）</label><input class="input-min" id="setLlmBase" placeholder="https://discovery-api.intern-ai.org.cn/v1" />
+        <label class="fl" data-ai="set_llm_model">Live2D 使用モデル名（推奨: Sage-S2.1-Flash）</label><input class="input-min" id="setLlmModel" placeholder="Sage-S2.1-Flash" />
+        <label class="fl"><span data-ai="set_llm_key_lbl">Live2D LLM API キー（書込専用・非公開 D1 / Secret 保存・状態：</span><span id="llmKeyStatus">—</span><span data-ai="set_llm_key_end">）</span></label>
+        <input class="input-min" type="password" id="setLlmKey" data-ai-ph="set_llm_key_ph" placeholder="sk-...（空欄のまま保存すると既存のキーを維持）" autocomplete="new-password" />
+        <div style="margin-top:16px;"><button type="button" class="btn-min primary" onclick="saveSettings()" data-ai="btn_save_set">設定を保存</button></div>
       </div>
     </section>
   </div>
@@ -2523,12 +2559,12 @@ function renderAdmin(settings) {
 
 <div class="modal-mask" id="adminConfirmModal">
   <div class="modal" style="max-width:420px;">
-    <div class="modal-bar"><span class="mono" style="font-size:.76rem;">CONFIRM ACTION</span></div>
+    <div class="modal-bar"><span class="mono" style="font-size:.76rem;" data-ai="confirm_title">操作の確認</span></div>
     <div class="modal-body">
       <p id="admConfirmText" style="margin:0 0 18px;"></p>
       <div style="display:flex;gap:10px;justify-content:flex-end;">
-        <button type="button" class="btn-min sm" id="admConfirmNo">CANCEL</button>
-        <button type="button" class="btn-min danger sm" id="admConfirmYes">DELETE</button>
+        <button type="button" class="btn-min sm" id="admConfirmNo" data-ai="btn_cancel">キャンセル</button>
+        <button type="button" class="btn-min danger sm" id="admConfirmYes" data-ai="btn_delete_ok">削除する</button>
       </div>
     </div>
   </div>
@@ -2537,7 +2573,114 @@ function renderAdmin(settings) {
 <div class="toast" id="toast"></div>
 <script>${GLOBAL_JS}</script>
 <script>
-var postsCache=[],projectsCache=[],profile={skill_groups:[],timeline_items:[]};
+var SITE_NAME_RAW=${jsonSafe(settings.site_name)};
+var ADM_I18N={
+  ja:{
+    page_title:'管理画面 // '+SITE_NAME_RAW,
+    brand_sub:'管理画面',back_site:'← サイトへ戻る',logout:'ログアウト',
+    auth_kicker:'認証 // AUTHENTICATION',login_title:'管理者ログイン',login_pwd_lbl:'パスワード',login_pwd_ph:'管理パスワードを入力',login_btn:'ログイン →',
+    tab_projects:'作品管理',tab_posts:'記事管理',tab_guestbook:'ゲストブック',tab_profile:'経歴・スキル',tab_settings:'サイト・Live2D設定',
+    proj_new:'新規作品を追加',proj_edit:'作品を編集 #',proj_title_ja:'作品タイトル（日本語）',proj_title_zh:'作品タイトル（中国語）',
+    proj_cat:'カテゴリ',cat_video:'映像（VIDEO）',cat_3d:'3D・WebGL',cat_aigc:'AIGC',cat_interactive:'インタラクティブ（INTERACTIVE）',
+    proj_status:'公開ステータス',opt_pub:'公開（サイトに表示）',opt_draft:'下書き（非公開）',
+    proj_tech:'技術スタック（カンマ区切り）',proj_tech_ph:'Three.js, WebGL2, GLSL, Python',proj_badge:'ステータスバッジ（任意・例: WIP）',
+    proj_desc_ja:'概要（日本語）',proj_desc_zh:'概要（中国語）',proj_detail_ja:'詳細解説（日本語）',proj_detail_zh:'詳細解説（中国語）',
+    proj_demo:'デモ・動画 URL（Bilibili BV番号 / .mp4 直リンク / 外部リンク）',proj_demo_ph:'https://... または BV1...',
+    proj_cover:'カバー画像 URL（空欄時はアートプレート自動生成）',proj_repo:'リポジトリ URL（GitHub等）',proj_order:'表示順（数値が小さいほど先頭）',
+    btn_save_proj:'作品を保存',btn_reset:'リセット',proj_all:'登録済みの作品一覧',
+    post_new:'新規記事を作成',post_edit:'記事を編集 #',post_title:'記事タイトル',post_slug:'スラッグ（空欄時は自動生成）',
+    post_tags:'タグ（カンマ区切り）',post_status:'公開ステータス',opt_post_pub:'公開',opt_post_draft:'下書き',
+    post_summary:'要約',post_content:'本文（Markdown 対応）',btn_save_post:'記事を保存',btn_preview:'プレビュー切替',post_all:'記事一覧',
+    gb_title:'ゲストブック管理',btn_refresh:'更新',
+    prof_title:'経歴タイムライン・コアスキル',btn_reload:'再読込',prof_tl:'タイムライン項目',prof_skills:'スキルグループ',btn_add:'+ 追加',btn_save_prof:'経歴・スキルを保存',
+    set_title:'サイト基本設定 ＆ Live2D AI アシスタント',set_sitename:'サイト名',set_headline:'トップ見出し（Headline）',set_bio:'トップ紹介文（Hero Bio）',
+    set_email:'連絡先メールアドレス',set_pdf:'ポートフォリオ PDF URL（空欄時はボタン非表示）',set_github:'GitHub URL',set_bili:'Bilibili URL',
+    set_l2d_en:'Live2D 仮想案内人の表示',opt_l2d_on:'表示する（右下に常駐）',opt_l2d_off:'非表示にする（off）',
+    set_l2d_model:'外部 Live2D モデル URL（任意）',set_l2d_api:'旧アシスタント API URL（任意・互換用）',
+    set_llm_base:'Live2D AI ベース URL（OpenAI 互換）',set_llm_model:'Live2D 使用モデル名（推奨: Sage-S2.1-Flash）',
+    set_llm_key_lbl:'Live2D LLM API キー（書込専用・非公開 D1 / Secret 保存・状態：',set_llm_key_end:'）',
+    set_llm_key_ph:'sk-...（空欄のまま保存すると既存のキーを維持）',btn_save_set:'設定を保存',
+    confirm_title:'操作の確認',btn_cancel:'キャンセル',btn_delete_ok:'削除する',
+    key_set:'設定済み ✓',key_unset:'未設定',
+    tag_public:'公開',tag_live:'公開中',tag_draft:'下書き',order_lbl:'表示順',
+    btn_edit:'編集',btn_del:'削除',btn_remove:'削除',
+    empty_proj:'作品はまだ登録されていません',empty_post:'記事はまだありません',empty_gb:'メッセージはまだありません',
+    ask_del_proj:'作品 #{id} を削除してもよろしいですか？',ask_del_post:'記事 #{id} を削除してもよろしいですか？',ask_del_msg:'メッセージ #{id} を削除してもよろしいですか？',
+    toast_proj_saved:'作品を保存しました',toast_proj_del:'作品を削除しました',
+    toast_post_saved:'記事を保存しました',toast_post_del:'記事を削除しました',
+    toast_msg_del:'メッセージを削除しました',toast_prof_saved:'経歴・スキルを保存しました',toast_set_saved:'設定を保存しました',
+    row_date:'時期',row_tag:'タグ',row_t_ja:'タイトル（日本語）',row_t_zh:'タイトル（中国語）',row_d_ja:'説明（日本語）',row_d_zh:'説明（中国語）',
+    row_g_ja:'グループ名（日本語）',row_g_zh:'グループ名（中国語）',row_items:'スキル項目（カンマ区切り）',
+    req_fail:'リクエストに失敗しました'
+  },
+  zh:{
+    page_title:'管理后台 // '+SITE_NAME_RAW,
+    brand_sub:'管理后台',back_site:'← 返回主站',logout:'退出登录',
+    auth_kicker:'身份验证 // AUTHENTICATION',login_title:'管理员登录',login_pwd_lbl:'管理密码',login_pwd_ph:'请输入后台管理密码',login_btn:'登录后台 →',
+    tab_projects:'作品槽位',tab_posts:'文章管理',tab_guestbook:'留言审核',tab_profile:'履历与技能',tab_settings:'站点与 Live2D 设置',
+    proj_new:'新增作品',proj_edit:'编辑作品 #',proj_title_ja:'作品标题（日文）',proj_title_zh:'作品标题（中文）',
+    proj_cat:'作品分类',cat_video:'视频影像（VIDEO）',cat_3d:'3D・WebGL',cat_aigc:'AIGC 生成',cat_interactive:'交互系统（INTERACTIVE）',
+    proj_status:'发布状态',opt_pub:'公开展示（前台可见）',opt_draft:'草稿（前台隐藏）',
+    proj_tech:'技术栈（英文逗号分隔）',proj_tech_ph:'Three.js, WebGL2, GLSL, Python',proj_badge:'状态角标（可选，如 WIP）',
+    proj_desc_ja:'简介（日文）',proj_desc_zh:'简介（中文）',proj_detail_ja:'详细介绍（日文）',proj_detail_zh:'详细介绍（中文）',
+    proj_demo:'演示 / 视频链接（支持 B 站 BV 号、.mp4 直链或外链）',proj_demo_ph:'https://... 或 BV1...',
+    proj_cover:'封面图片 URL（留空则自动生成专属艺术封面）',proj_repo:'代码仓库 URL（GitHub 等）',proj_order:'排序权重（数字越小越靠前）',
+    btn_save_proj:'保存作品',btn_reset:'重置表单',proj_all:'全部作品列表',
+    post_new:'新建文章',post_edit:'编辑文章 #',post_title:'文章标题',post_slug:'URL 别名（留空自动生成）',
+    post_tags:'标签（英文逗号分隔）',post_status:'发布状态',opt_post_pub:'公开发布',opt_post_draft:'草稿',
+    post_summary:'文章摘要',post_content:'正文内容（支持 Markdown）',btn_save_post:'保存文章',btn_preview:'切换预览',post_all:'全部文章列表',
+    gb_title:'留言板审核',btn_refresh:'刷新列表',
+    prof_title:'履历时间轴与核心技能',btn_reload:'重新加载',prof_tl:'时间轴条目',prof_skills:'技能分组',btn_add:'+ 添加条目',btn_save_prof:'保存履历与技能',
+    set_title:'站点基础设置与 Live2D 大模型助手',set_sitename:'网站名称',set_headline:'首页主标题（Headline）',set_bio:'首页定位简介（Hero Bio）',
+    set_email:'联系邮箱',set_pdf:'作品集 PDF 链接（留空则隐藏首页按钮）',set_github:'GitHub 主页链接',set_bili:'Bilibili 主页链接',
+    set_l2d_en:'Live2D 虚拟导览员显示开关',opt_l2d_on:'开启（常驻右下角）',opt_l2d_off:'关闭（隐藏虚拟人）',
+    set_l2d_model:'外部 Live2D 模型地址（可选）',set_l2d_api:'旧版助手接口地址（可选兼容项）',
+    set_llm_base:'Live2D 大模型接口地址（OpenAI 兼容）',set_llm_model:'Live2D 使用模型名（推荐: Sage-S2.1-Flash）',
+    set_llm_key_lbl:'Live2D LLM API 密钥（只写不回显 · 存于私有 D1 / Secret · 状态：',set_llm_key_end:'）',
+    set_llm_key_ph:'sk-...（留空保存将保留已存密钥）',btn_save_set:'保存全部设置',
+    confirm_title:'确认操作',btn_cancel:'取消',btn_delete_ok:'确认删除',
+    key_set:'已配置 ✓',key_unset:'未配置',
+    tag_public:'公开',tag_live:'已发布',tag_draft:'草稿',order_lbl:'排序',
+    btn_edit:'编辑',btn_del:'删除',btn_remove:'移除',
+    empty_proj:'暂无作品',empty_post:'暂无文章',empty_gb:'暂无留言',
+    ask_del_proj:'确定要删除作品 #{id} 吗？',ask_del_post:'确定要删除文章 #{id} 吗？',ask_del_msg:'确定要删除留言 #{id} 吗？',
+    toast_proj_saved:'作品已保存',toast_proj_del:'作品已删除',
+    toast_post_saved:'文章已保存',toast_post_del:'文章已删除',
+    toast_msg_del:'留言已删除',toast_prof_saved:'履历与技能已保存',toast_set_saved:'设置已保存',
+    row_date:'时间',row_tag:'标签',row_t_ja:'标题（日文）',row_t_zh:'标题（中文）',row_d_ja:'说明（日文）',row_d_zh:'说明（中文）',
+    row_g_ja:'分组名（日文）',row_g_zh:'分组名（中文）',row_items:'技能项（英文逗号分隔）',
+    req_fail:'请求失败，请稍后重试'
+  }
+};
+function admLang(){return document.documentElement.getAttribute('data-lang')==='zh'?'zh':'ja';}
+function at(k){var l=admLang();return (ADM_I18N[l]&&ADM_I18N[l][k])||(ADM_I18N.ja[k])||k;}
+
+var postsCache=[],projectsCache=[],guestbookCache=[],profile={skill_groups:[],timeline_items:[]},lastKeySet=false;
+
+function applyAdminI18n(){
+  document.title=at('page_title');
+  document.querySelectorAll('[data-ai]').forEach(function(el){
+    var k=el.getAttribute('data-ai');
+    if(k)el.textContent=at(k);
+  });
+  document.querySelectorAll('[data-ai-ph]').forEach(function(el){
+    var k=el.getAttribute('data-ai-ph');
+    if(k)el.setAttribute('placeholder',at(k));
+  });
+  var pid=document.getElementById('projId');
+  var pft=document.getElementById('projFormTitle');
+  if(pft)pft.textContent=(pid&&pid.value)?(at('proj_edit')+pid.value):at('proj_new');
+  var postIdEl=document.getElementById('postId');
+  var postFt=document.getElementById('postFormTitle');
+  if(postFt)postFt.textContent=(postIdEl&&postIdEl.value)?(at('post_edit')+postIdEl.value):at('post_new');
+  var ks=document.getElementById('llmKeyStatus');
+  if(ks)ks.textContent=lastKeySet?at('key_set'):at('key_unset');
+  if(projectsCache.length||document.getElementById('projList').children.length)renderProjectsList();
+  if(postsCache.length||document.getElementById('postList').children.length)renderPostsList();
+  if(guestbookCache.length||document.getElementById('gbAdminList').children.length)renderGuestbookList();
+}
+window.addEventListener('langchange',applyAdminI18n);
+
 function adminAsk(msg){
   return new Promise(function(resolve){
     var m=document.getElementById('adminConfirmModal');
@@ -2554,10 +2697,10 @@ async function apiReq(url,opts){
   opts.headers=Object.assign({'Content-Type':'application/json'},opts.headers||{});
   var res=await fetch(url,opts);
   var d=await res.json().catch(function(){return{};});
-  if(!res.ok)throw new Error(d.error||'Request failed');
+  if(!res.ok)throw new Error(d.error||at('req_fail'));
   return d;
 }
-async function init(){try{var me=await apiReq('/api/auth/me');if(me.authenticated)showApp();}catch(e){}}
+async function init(){applyAdminI18n();try{var me=await apiReq('/api/auth/me');if(me.authenticated)showApp();}catch(e){}}
 async function login(){
   try{
     await apiReq('/api/auth/login',{method:'POST',body:JSON.stringify({password:document.getElementById('pwdInput').value})});
@@ -2570,6 +2713,7 @@ async function showApp(){
   document.getElementById('appBox').classList.remove('hidden');
   document.getElementById('logoutBtn').classList.remove('hidden');
   await Promise.all([loadProjects(),loadPosts(),loadGuestbook(),loadSettings(),loadProfile()]);
+  applyAdminI18n();
 }
 function showTab(n){
   ['projects','posts','guestbook','profile','settings'].forEach(function(t){
@@ -2597,21 +2741,26 @@ function mdPreview(md){
 function togglePreview(){document.getElementById('previewBox').classList.toggle('hidden');}
 function renderPreview(){document.getElementById('previewContent').innerHTML=mdPreview(document.getElementById('postContent').value);}
 
+function renderProjectsList(){
+  var zh=admLang()==='zh';
+  document.getElementById('projList').innerHTML=projectsCache.map(function(p){
+    var ttl=zh?(p.title_zh||p.title):p.title;
+    return '<div class="adm-item"><div><strong>'+esc(ttl)+'</strong> <span class="tag">'+(p.featured?at('tag_public'):at('tag_draft'))+'</span> <span class="tag">'+esc((p.category||'').toUpperCase())+'</span><div class="mono" style="font-size:.74rem;color:var(--faint);">'+at('order_lbl')+' '+p.sort_order+' · '+esc(p.tech_stack||'')+'</div></div><div style="display:flex;gap:8px;"><button type="button" class="btn-min sm" onclick="editProject('+p.id+')">'+at('btn_edit')+'</button><button type="button" class="btn-min danger sm" onclick="deleteProject('+p.id+')">'+at('btn_del')+'</button></div></div>';
+  }).join('')||'<div class="empty">'+at('empty_proj')+'</div>';
+}
 async function loadProjects(){
   var d=await apiReq('/api/projects?all=1');projectsCache=d.projects||[];
-  document.getElementById('projList').innerHTML=projectsCache.map(function(p){
-    return '<div class="adm-item"><div><strong>'+esc(p.title)+'</strong> <span class="tag">'+(p.featured?'PUBLIC':'DRAFT')+'</span> <span class="tag">'+esc((p.category||'').toUpperCase())+'</span><div class="mono" style="font-size:.74rem;color:var(--faint);">ORDER '+p.sort_order+' · '+esc(p.tech_stack||'')+'</div></div><div style="display:flex;gap:8px;"><button type="button" class="btn-min sm" onclick="editProject('+p.id+')">EDIT</button><button type="button" class="btn-min danger sm" onclick="deleteProject('+p.id+')">DEL</button></div></div>';
-  }).join('')||'<div class="empty">No works yet</div>';
+  renderProjectsList();
 }
 function editProject(id){
   var p=projectsCache.find(function(x){return x.id===id;});if(!p)return;
-  document.getElementById('projFormTitle').textContent='EDIT WORK #'+id;
+  document.getElementById('projFormTitle').textContent=at('proj_edit')+id;
   var m={projId:p.id,projTitle:p.title,projTitleZh:p.title_zh||'',projCat:p.category||'video',projFeatured:String(p.featured===0?0:1),projTech:p.tech_stack,projBadge:p.status_badge||'',projDesc:p.description,projDescZh:p.description_zh||'',projDetailJa:p.detail_ja||'',projDetailZh:p.detail_zh||'',projDemo:p.demo_url,projCover:p.cover_url,projRepo:p.repo_url,projOrder:p.sort_order};
   Object.keys(m).forEach(function(k){document.getElementById(k).value=m[k];});
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function resetProjForm(){
-  document.getElementById('projFormTitle').textContent='NEW WORK';
+  document.getElementById('projFormTitle').textContent=at('proj_new');
   ['projId','projTitle','projTitleZh','projTech','projBadge','projDesc','projDescZh','projDetailJa','projDetailZh','projDemo','projCover','projRepo'].forEach(function(id){document.getElementById(id).value='';});
   document.getElementById('projCat').value='video';document.getElementById('projFeatured').value='1';document.getElementById('projOrder').value='0';
 }
@@ -2635,26 +2784,29 @@ async function saveProject(){
   };
   try{
     await apiReq(id?'/api/projects/'+id:'/api/projects',{method:id?'PUT':'POST',body:JSON.stringify(p)});
-    resetProjForm();await loadProjects();window.__toast('Work saved');
+    resetProjForm();await loadProjects();window.__toast(at('toast_proj_saved'));
   }catch(e){window.__toast(e.message,true);}
 }
-async function deleteProject(id){if(!(await adminAsk('Delete work #'+id+'?')))return;await apiReq('/api/projects/'+id,{method:'DELETE'});await loadProjects();window.__toast('Work deleted');}
+async function deleteProject(id){if(!(await adminAsk(at('ask_del_proj').replace('{id}',id))))return;await apiReq('/api/projects/'+id,{method:'DELETE'});await loadProjects();window.__toast(at('toast_proj_del'));}
 
+function renderPostsList(){
+  document.getElementById('postList').innerHTML=postsCache.map(function(p){
+    return '<div class="adm-item"><div><strong>'+esc(p.title)+'</strong> <span class="tag">'+(p.published?at('tag_live'):at('tag_draft'))+'</span><div class="mono" style="font-size:.74rem;color:var(--faint);">/'+esc(p.slug)+'</div></div><div style="display:flex;gap:8px;"><button type="button" class="btn-min sm" onclick="editPost('+p.id+')">'+at('btn_edit')+'</button><button type="button" class="btn-min danger sm" onclick="deletePost('+p.id+')">'+at('btn_del')+'</button></div></div>';
+  }).join('')||'<div class="empty">'+at('empty_post')+'</div>';
+}
 async function loadPosts(){
   var d=await apiReq('/api/posts?all=1');postsCache=d.posts||[];
-  document.getElementById('postList').innerHTML=postsCache.map(function(p){
-    return '<div class="adm-item"><div><strong>'+esc(p.title)+'</strong> <span class="tag">'+(p.published?'LIVE':'DRAFT')+'</span><div class="mono" style="font-size:.74rem;color:var(--faint);">/'+esc(p.slug)+'</div></div><div style="display:flex;gap:8px;"><button type="button" class="btn-min sm" onclick="editPost('+p.id+')">EDIT</button><button type="button" class="btn-min danger sm" onclick="deletePost('+p.id+')">DEL</button></div></div>';
-  }).join('')||'<div class="empty">No posts yet</div>';
+  renderPostsList();
 }
 function editPost(id){
   var p=postsCache.find(function(x){return x.id===id;});if(!p)return;
-  document.getElementById('postFormTitle').textContent='EDIT POST #'+id;
+  document.getElementById('postFormTitle').textContent=at('post_edit')+id;
   var m={postId:p.id,postTitle:p.title,postSlug:p.slug,postTags:p.tags,postSummary:p.summary,postContent:p.content};
   Object.keys(m).forEach(function(k){document.getElementById(k).value=m[k];});
   document.getElementById('postPub').value=String(p.published);renderPreview();window.scrollTo({top:0,behavior:'smooth'});
 }
 function resetPostForm(){
-  document.getElementById('postFormTitle').textContent='NEW POST';
+  document.getElementById('postFormTitle').textContent=at('post_new');
   ['postId','postTitle','postSlug','postTags','postSummary','postContent'].forEach(function(id){document.getElementById(id).value='';});
   document.getElementById('postPub').value='1';document.getElementById('previewContent').innerHTML='';
 }
@@ -2663,21 +2815,24 @@ async function savePost(){
   var p={title:document.getElementById('postTitle').value,slug:document.getElementById('postSlug').value,tags:document.getElementById('postTags').value,published:Number(document.getElementById('postPub').value),summary:document.getElementById('postSummary').value,content:document.getElementById('postContent').value};
   try{
     await apiReq(id?'/api/posts/'+id:'/api/posts',{method:id?'PUT':'POST',body:JSON.stringify(p)});
-    resetPostForm();await loadPosts();window.__toast('Post saved');
+    resetPostForm();await loadPosts();window.__toast(at('toast_post_saved'));
   }catch(e){window.__toast(e.message,true);}
 }
-async function deletePost(id){if(!(await adminAsk('Delete post #'+id+'?')))return;await apiReq('/api/posts/'+id,{method:'DELETE'});await loadPosts();window.__toast('Post deleted');}
+async function deletePost(id){if(!(await adminAsk(at('ask_del_post').replace('{id}',id))))return;await apiReq('/api/posts/'+id,{method:'DELETE'});await loadPosts();window.__toast(at('toast_post_del'));}
 
-async function loadGuestbook(){
-  var d=await apiReq('/api/guestbook');
-  document.getElementById('gbAdminList').innerHTML=(d.messages||[]).map(function(m){
-    return '<div class="adm-item"><div><strong>'+esc(m.nickname)+'</strong> <span class="mono" style="font-size:.72rem;color:var(--faint);">'+esc(String(m.created_at||'').slice(0,16))+'</span><div style="font-size:.88rem;color:var(--muted);">'+esc(m.message)+'</div></div><button type="button" class="btn-min danger sm" onclick="delMsg('+m.id+')">DEL</button></div>';
-  }).join('')||'<div class="empty">No messages</div>';
+function renderGuestbookList(){
+  document.getElementById('gbAdminList').innerHTML=guestbookCache.map(function(m){
+    return '<div class="adm-item"><div><strong>'+esc(m.nickname)+'</strong> <span class="mono" style="font-size:.72rem;color:var(--faint);">'+esc(String(m.created_at||'').slice(0,16))+'</span><div style="font-size:.88rem;color:var(--muted);">'+esc(m.message)+'</div></div><button type="button" class="btn-min danger sm" onclick="delMsg('+m.id+')">'+at('btn_del')+'</button></div>';
+  }).join('')||'<div class="empty">'+at('empty_gb')+'</div>';
 }
-async function delMsg(id){if(!(await adminAsk('Delete message #'+id+'?')))return;await apiReq('/api/guestbook/'+id,{method:'DELETE'});await loadGuestbook();window.__toast('Message deleted');}
+async function loadGuestbook(){
+  var d=await apiReq('/api/guestbook');guestbookCache=d.messages||[];
+  renderGuestbookList();
+}
+async function delMsg(id){if(!(await adminAsk(at('ask_del_msg').replace('{id}',id))))return;await apiReq('/api/guestbook/'+id,{method:'DELETE'});await loadGuestbook();window.__toast(at('toast_msg_del'));}
 
-function rowTl(){return '<div class="edit-row"><div class="adm-row"><div><label class="fl">Date</label><input class="input-min f-date"/></div><div><label class="fl">Tag</label><input class="input-min f-tag"/></div></div><div class="adm-row"><div><label class="fl">Title (JA)</label><input class="input-min f-title"/></div><div><label class="fl">Title (ZH)</label><input class="input-min f-title-zh"/></div></div><label class="fl">Desc (JA)</label><input class="input-min f-desc"/><label class="fl">Desc (ZH)</label><input class="input-min f-desc-zh"/><div><button type="button" class="btn-min danger sm" onclick="this.closest(\'.edit-row\').remove()">REMOVE</button></div></div>';}
-function rowSkill(){return '<div class="edit-row"><div class="adm-row"><div><label class="fl">Group (JA)</label><input class="input-min f-name"/></div><div><label class="fl">Group (ZH)</label><input class="input-min f-name-zh"/></div></div><label class="fl">Items (comma separated)</label><input class="input-min f-items"/><div><button type="button" class="btn-min danger sm" onclick="this.closest(\'.edit-row\').remove()">REMOVE</button></div></div>';}
+function rowTl(){return '<div class="edit-row"><div class="adm-row"><div><label class="fl" data-ai="row_date">'+at('row_date')+'</label><input class="input-min f-date"/></div><div><label class="fl" data-ai="row_tag">'+at('row_tag')+'</label><input class="input-min f-tag"/></div></div><div class="adm-row"><div><label class="fl" data-ai="row_t_ja">'+at('row_t_ja')+'</label><input class="input-min f-title"/></div><div><label class="fl" data-ai="row_t_zh">'+at('row_t_zh')+'</label><input class="input-min f-title-zh"/></div></div><label class="fl" data-ai="row_d_ja">'+at('row_d_ja')+'</label><input class="input-min f-desc"/><label class="fl" data-ai="row_d_zh">'+at('row_d_zh')+'</label><input class="input-min f-desc-zh"/><div><button type="button" class="btn-min danger sm" data-ai="btn_remove" onclick="this.closest(\'.edit-row\').remove()">'+at('btn_remove')+'</button></div></div>';}
+function rowSkill(){return '<div class="edit-row"><div class="adm-row"><div><label class="fl" data-ai="row_g_ja">'+at('row_g_ja')+'</label><input class="input-min f-name"/></div><div><label class="fl" data-ai="row_g_zh">'+at('row_g_zh')+'</label><input class="input-min f-name-zh"/></div></div><label class="fl" data-ai="row_items">'+at('row_items')+'</label><input class="input-min f-items"/><div><button type="button" class="btn-min danger sm" data-ai="btn_remove" onclick="this.closest(\'.edit-row\').remove()">'+at('btn_remove')+'</button></div></div>';}
 function addRow(wrapId,fn){document.getElementById(wrapId).insertAdjacentHTML('beforeend',fn());}
 function fillRows(wrapId,items,fn,mapper){
   var w=document.getElementById(wrapId);w.innerHTML='';
@@ -2703,17 +2858,23 @@ async function saveProfile(){
   var tl=readRows('tlWrap',{'f-date':'date','f-tag':'tag','f-title':'title','f-title-zh':'title_zh','f-desc':'desc','f-desc-zh':'desc_zh'}).filter(function(x){return x.title;});
   var skills=readRows('skillWrap',{'f-name':'name','f-name-zh':'name_zh','f-items':'items'}).filter(function(x){return x.name;}).map(function(x){return {name:x.name,name_zh:x.name_zh||x.name,items:String(x.items||'').split(',').map(function(s){return s.trim();}).filter(Boolean)};});
   await apiReq('/api/settings',{method:'PUT',body:JSON.stringify({timeline_items:JSON.stringify(tl),skill_groups:JSON.stringify(skills)})});
-  window.__toast('Timeline & Skills saved');
+  window.__toast(at('toast_prof_saved'));
 }
 async function loadSettings(){
   var s=await apiReq('/api/settings');
   var map={setSiteName:'site_name',setHeadline:'headline',setBio:'bio',setEmail:'email',setPdfUrl:'portfolio_pdf_url',setGithub:'github_url',setBili:'bilibili_url',setL2dEn:'live2d_enabled',setL2dModel:'live2d_model_url',setL2dApi:'assistant_api_url',setLlmBase:'llm_base_url',setLlmModel:'llm_model'};
-  Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el)el.value=s[map[id]]||'';});var ks=document.getElementById('llmKeyStatus');if(ks)ks.textContent=s.llm_key_set?'已配置 ✓':'未配置';var ke=document.getElementById('setLlmKey');if(ke)ke.value='';
+  Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el)el.value=s[map[id]]||'';});
+  lastKeySet=Boolean(s.llm_key_set);
+  var ks=document.getElementById('llmKeyStatus');if(ks)ks.textContent=lastKeySet?at('key_set'):at('key_unset');
+  var ke=document.getElementById('setLlmKey');if(ke)ke.value='';
 }
 async function saveSettings(){
   var s={site_name:document.getElementById('setSiteName').value,headline:document.getElementById('setHeadline').value,bio:document.getElementById('setBio').value,email:document.getElementById('setEmail').value,portfolio_pdf_url:document.getElementById('setPdfUrl').value,github_url:document.getElementById('setGithub').value,bilibili_url:document.getElementById('setBili').value,live2d_enabled:document.getElementById('setL2dEn').value,live2d_model_url:document.getElementById('setL2dModel').value,assistant_api_url:document.getElementById('setL2dApi').value,llm_base_url:document.getElementById('setLlmBase').value,llm_model:document.getElementById('setLlmModel').value,llm_api_key:document.getElementById('setLlmKey').value};
-  await apiReq('/api/settings',{method:'PUT',body:JSON.stringify(s)});
-  window.__toast('Settings saved');
+  var res=await apiReq('/api/settings',{method:'PUT',body:JSON.stringify(s)});
+  lastKeySet=Boolean(res.llm_key_set);
+  var ks=document.getElementById('llmKeyStatus');if(ks)ks.textContent=lastKeySet?at('key_set'):at('key_unset');
+  var ke=document.getElementById('setLlmKey');if(ke)ke.value='';
+  window.__toast(at('toast_set_saved'));
 }
 init();
 </script>
@@ -2800,7 +2961,7 @@ async function routeRequest(request, env, method) {
     const apiKey = String(env.LLM_API_KEY || "").trim() || String(keyRow?.value || "").trim();
     const settings = await getSettings(env);
     const baseUrl = String(env.LLM_BASE_URL || settings.llm_base_url || "https://discovery-api.intern-ai.org.cn/v1").replace(/\/+$/, "");
-    const model = String(env.LLM_MODEL || settings.llm_model || "Sage-A1.5-Taiyi").trim();
+    const model = String(env.LLM_MODEL || settings.llm_model || "Sage-S2.1-Flash").trim();
 
     if (!apiKey) {
       return json({
